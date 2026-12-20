@@ -67,7 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:0 20px 48px;display:grid;gap:20px;gr
       <button class="btn dark" id="clear">Clear all</button>
       <button class="btn ghost" id="reset">Start over</button>
     </div>
-    <p class="under">Drag a flower to move it. Tap a flower to change it.</p>
+    <p class="under">Pick a flower to put it in the vase. Drag it to move it, tap it to change it.</p>
     <p id="msgOut" aria-live="polite"></p>
   </section>
 
@@ -188,8 +188,8 @@ const DEFAULT_ITEMS = [
   ["sprigTall", -1717.17, 30482.0], ["lily", -1714.16, 30488.59], ["yellow1", -1760.5, 29892.25], ["yellow2", -1926.5, 30051.0],
   ["sprigCurve", -1727.80, 30461.0], ["smallAster", -1734.65, 30442.5], ["bigAster", -1710.41, 30490.49]
 ].map(([p, ox, oy]) => { const [x, y] = toC(ox, oy); return {p, x: Math.round(x), y: Math.round(y), rot: 0, s: 1, flip: false, color: null}; });
-const DEF = {items: DEFAULT_ITEMS, vase: "mine", bg: null, tag: ""};
-const KEY = "flowers-v1";
+const DEF = {items: [], vase: "mine", bg: null, tag: ""};   // start with an empty vase
+const KEY = "flowers-v2";
 let st = structuredClone(DEF);
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.items)) st = {...structuredClone(DEF), ...s, items: s.items.filter(i => PIECES[i.p])}; } catch (e) {}
 if (!VASES[st.vase]) st.vase = "mine"; if (st.bg && !BGS[st.bg]) st.bg = null;
@@ -416,7 +416,7 @@ $("del").addEventListener("click", () => { if (sel < 0) return; pushUndo(); st.i
 addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && sel >= 0 && document.activeElement === document.body) { pushUndo(); st.items.splice(sel, 1); sel = -1; after(); } });
 $("undo").addEventListener("click", () => { if (!undo.length) return; st.items = JSON.parse(undo.pop()); sel = -1; after(); });
 $("clear").addEventListener("click", () => { if (!st.items.length) return; pushUndo(); st.items = []; sel = -1; after(); });
-$("reset").addEventListener("click", () => { pushUndo(); st.items = structuredClone(DEFAULT_ITEMS); sel = -1; after(); });
+$("reset").addEventListener("click", () => { pushUndo(); st = structuredClone(DEF); sel = -1; if (typeof sync === "function") sync(); after(); });
 
 $("bgs").innerHTML = Object.entries(BGS).map(([k, p]) => `<button class="paper" data-k="${k}" style="background-color:${p.c};background-image:url(${p.file ? `papers/thumb-${k}.jpg` : (() => { const c = mk(150, 200); c.getContext("2d").drawImage(stripeCanvas(), 0, 0, 150, 200); return c.toDataURL("image/jpeg", .8); })()});color:${p.dark ? "#fbf5e8" : "#1f2c43"}">${p.name}</button>`).join("");
 $("bgs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.bg = st.bg === b.dataset.k ? null : b.dataset.k; loadBg(st.bg); persist(); sync(); draw(); });
