@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Holiday advent calendar</title>
 <meta name="claude:search" content="A six-door Christmas advent calendar on a hand-drawn village scene: a castle, a tower, a round window, a gate, an orange house and a pink house. One door opens each day from December 20 to 25, the village lights up as doors open, and each door holds a gift to make: a flower arrangement, a postcard, a lace picture, a photo booth strip and a paper snowflake.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Advent">
+<meta name="theme-color" content="#567aa0">
+<!-- push reminders (OneSignal) -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function (OneSignal) {
+  await OneSignal.init({
+    appId: "dbc33b68-32bd-4b13-911d-923c703cb364",
+    serviceWorkerPath: "holiday.advent.calendar/push/onesignal/OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "/holiday.advent.calendar/push/onesignal/" }
+  });
+});
+</script>
+<!-- /push reminders -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,7 +38,7 @@ button,a{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:16px}
-.scene{position:relative;width:min(100vw,calc((100svh - 185px) * 792 / 1224),680px);aspect-ratio:792/1224;container-type:inline-size;overflow:hidden}
+.scene{position:relative;width:min(100vw,calc((100svh - 240px) * 792 / 1224),680px);aspect-ratio:792/1224;container-type:inline-size;overflow:hidden}
 @media (min-width:700px){.scene{border-radius:24px;box-shadow:0 18px 50px rgb(0 0 0/.25)}}
 body.preview .wrap{padding-bottom:84px}
 body.preview .scene{width:min(100vw,calc((100svh - 250px) * 792 / 1224),680px)}
@@ -35,6 +53,11 @@ body.light .title{color:var(--ink)}
 
 .snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;z-index:1}
 .snow.on{opacity:1}
+.remind{margin:12px auto 0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid rgb(251 245 232/.7);background:rgb(251 245 232/.14);color:var(--cream);font:500 15px Inter,sans-serif;cursor:pointer}
+.remind:hover{background:rgb(251 245 232/.24)}
+.remind[aria-pressed=true]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.remind svg{width:16px;height:16px}
+.tip{max-width:36ch;margin:10px auto 0;font-size:14px;line-height:1.45;background:rgb(31 44 67/.55);padding:10px 14px;border-radius:14px}
 .door{position:absolute;z-index:2;border:0;background:transparent;padding:0;cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:transparent}
 .door:hover .tag,.door:focus-visible .tag{transform:translate(-50%,-50%) scale(1.08)}
 .tag{position:absolute;left:92%;top:6%;transform:translate(-50%,-50%);width:clamp(30px,7.2cqw,46px);height:clamp(30px,7.2cqw,46px);border-radius:50%;display:grid;place-items:center;
@@ -84,6 +107,8 @@ body.preview .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
     <h1>Holiday Advent Calendar</h1>
     <p id="sub">One door opens each day, December 20 to 25.</p>
     <p class="count" id="count"></p>
+    <button class="remind" id="remind" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg><span id="remindText">Remind me when doors open</span></button>
+    <p class="tip" id="tip" hidden></p>
   </header>
   <main class="scene" id="scene" aria-label="The village">
     <img class="bg" id="bg" alt="" draggable="false">
@@ -213,6 +238,30 @@ new ResizeObserver(() => { if (snowing) { sizeSnow(); makeFlakes(); if (calm.mat
 const baseRender = render;
 render = instant => { baseRender(instant); setSnow(false); };
 render(true);
+
+// ---- push reminders ----
+{
+  const btn = $("remind"), txt = $("remindText"), tip = $("tip");
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const canPush = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+  const showTip = t => { tip.textContent = t; tip.hidden = false; };
+  const on = () => { btn.setAttribute("aria-pressed", "true"); txt.textContent = "Reminders on"; };
+  if (!PREVIEW && (canPush || ios)) btn.hidden = false;
+  if (canPush && Notification.permission === "granted") {
+    OneSignalDeferred.push(async O => { if (O.User.PushSubscription.optedIn) on(); });
+  }
+  btn.addEventListener("click", () => {
+    if (ios && !installed) { showTip("On iPhone: tap the Share button, choose Add to Home Screen, then open the calendar from your Home Screen and tap this button again."); return; }
+    if (!canPush) { showTip("This browser can't show reminders. Try Chrome, Edge, Firefox or Safari."); return; }
+    if (Notification.permission === "denied") { showTip("Notifications are turned off for this site in your browser settings. Turn them on there, then tap again."); return; }
+    OneSignalDeferred.push(async O => {
+      try { await O.Notifications.requestPermission(); if (!O.User.PushSubscription.optedIn) await O.User.PushSubscription.optIn(); }
+      catch (e) { showTip("Couldn't turn on reminders just now. Please try again."); return; }
+      if (O.User.PushSubscription.optedIn) { on(); tip.hidden = true; } else if (Notification.permission === "denied") showTip("No problem. You can turn reminders on later in your browser settings.");
+    });
+  });
+}
 // roll over at midnight for anyone who leaves the page open
 if (!PREVIEW) setInterval(() => { const d = realDay(); if (d !== day) { day = d; render(); } }, 60000);
 }
