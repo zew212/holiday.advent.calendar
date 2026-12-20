@@ -85,6 +85,7 @@ dialog::backdrop{background:rgb(15 22 35/.5)}
 dialog[open]{animation:pop .25s ease}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
 .card{padding:28px 26px 24px;display:grid;gap:14px}
+.card .num,#dNote{display:none}
 .card .num{font-family:"Cormorant Garamond",Georgia,serif;font-size:56px;line-height:.8;color:#c9a23a}
 .card h2{font-size:clamp(30px,7vw,38px)}
 .card p{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;line-height:1.35;color:#38445c}
@@ -197,7 +198,7 @@ let tt = 0;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2400); }
 function tap(d, b) {
   if (!PREVIEW && d.day > day) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); toast(`Door ${d.n} opens on December ${d.day}. No peeking!`); return; }
-  $("dNum").textContent = d.n; $("dTitle").textContent = d.title; $("dNote").textContent = d.note;
+  $("dNum").textContent = d.n; $("dTitle").textContent = `Day ${d.n}`; $("dNote").textContent = "";
   const go = $("dGo"); go.hidden = !d.url; if (d.url) go.href = d.url;
   if (!d.url && !PREVIEW) { opened.add(d.n); save(); render(); }
   $("dlg").showModal();
