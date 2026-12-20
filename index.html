@@ -42,9 +42,14 @@ body.light .title{color:var(--ink)}
   background:var(--cream);color:var(--ink);border:2px solid var(--ink);box-shadow:0 4px 12px rgb(0 0 0/.22)}
 .door.locked .tag{background:rgb(251 245 232/.72);color:rgb(31 44 67/.55);border-color:rgb(31 44 67/.35);box-shadow:none}
 .door.ready .tag{background:var(--pink)}
-.door.ready .tag::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--pink);animation:ring 1.8s ease-out infinite}
+.spk{position:absolute;width:42%;height:42%;display:none;background:#fff6c2;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 3px rgb(255 240 170/.9));pointer-events:none;opacity:0;animation:twinkle 2.2s ease-in-out infinite}
+.door.ready .spk{display:block}
+.spk.s1{left:-34%;top:-30%}
+.spk.s2{right:-36%;top:8%;width:30%;height:30%;animation-delay:.7s}
+.spk.s3{left:-14%;bottom:-38%;width:26%;height:26%;animation-delay:1.4s}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}45%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:.85;transform:scale(.8) rotate(70deg)}}
+@media (prefers-reduced-motion:reduce){.door.ready .spk{opacity:.9;animation:none}}
 .door.opened .tag{background:var(--gold)}
-@keyframes ring{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.45);opacity:0}}
 .door.shake{animation:shake .4s ease}
 @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 
@@ -135,7 +140,7 @@ const buttons = DOORS.map(d => {
   const b = document.createElement("button");
   b.className = "door"; b.dataset.n = d.n;
   Object.assign(b.style, {left: d.x / 792 * 100 + "%", top: d.y / 1224 * 100 + "%", width: d.w / 792 * 100 + "%", height: d.h / 1224 * 100 + "%"});
-  b.innerHTML = `<span class="tag" aria-hidden="true">${d.n}</span>`;
+  b.innerHTML = `<span class="tag" aria-hidden="true">${d.n}<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i></span>`;
   b.addEventListener("click", () => tap(d, b));
   scene.appendChild(b); return b;
 });
