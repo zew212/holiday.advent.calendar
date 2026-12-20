@@ -1,4 +1,4 @@
-# The village advent calendar
+# Holiday advent calendar
 
 A six-door Christmas advent calendar, December 20–25.
 
