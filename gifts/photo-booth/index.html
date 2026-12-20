@@ -85,7 +85,10 @@ main{max-width:1240px;margin:0 auto;padding:0 20px 48px;display:grid;gap:20px;gr
 .swatches{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
 .sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
-input[type=color]{width:40px;height:40px;border:2px dashed var(--line);border-radius:50%;padding:0;background:none;cursor:pointer}
+input[type=color]{width:40px;height:40px;border:2px solid var(--line);border-radius:50%;padding:0;background:conic-gradient(#ff4d4d,#ff9f40,#ffe14d,#5fd17a,#4db8ff,#7a6bff,#d96bff,#ff4d4d);-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{opacity:0;border:0}
+input[type=color]::-moz-color-swatch{opacity:0;border:0}
 .stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stickers.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
 .stk{border-radius:14px;border:2px solid var(--line);background:var(--field);cursor:pointer;padding:4px;display:grid;place-items:center;min-height:56px}
