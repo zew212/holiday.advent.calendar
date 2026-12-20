@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo booth</title>
+<meta name="claude:search" content="A photo booth that makes a single photo or a booth strip of two to four shots. Take each picture with a phone camera or upload one, retake any shot, then style it with black and white booth filters, scanned paper textures, colored photo edges, hand-drawn bow frames, crayon stars, braille pixel lace and draggable star and text emoji stickers, add a caption and save the picture. Soft blue and cream holiday look, like a gift from an advent calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600&family=Special+Elite&family=Noto+Sans&family=Noto+Sans+Math&family=Noto+Sans+Symbols+2&family=Noto+Sans+Telugu&family=Noto+Sans+Bengali&family=Noto+Sans+Kannada&family=Noto+Sans+Lao&family=Noto+Sans+Arabic&family=Noto+Sans+Hebrew&family=Noto+Sans+Egyptian+Hieroglyphs&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#567aa0,#1b273b);--panel:light-dark(#fbf5e8,#243149);--ink:light-dark(#1f2c43,#f3ecdf);--muted:light-dark(#5b6580,#b8c0d0);--line:light-dark(#dccfb8,#3a4a66);--pink:#f7cfe8;--cream:#fbf5e8;--field:light-dark(#efe6d5,#1d283c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="layout-tones">
+.panel{gap:14px!important;padding:16px!important}
+.sec{padding:18px 16px;border-radius:20px;margin-top:0!important}
+.sec[data-tone="0"]{background:light-dark(#fbe6ee,rgb(247 168 196/.10))}
+.sec[data-tone="1"]{background:light-dark(#e5eef8,rgb(169 205 238/.10))}
+.sec[data-tone="2"]{background:light-dark(#f9efcf,rgb(246 220 122/.09))}
+.sec[data-tone="3"]{background:light-dark(#e4f0e3,rgb(166 227 196/.09))}
+.sec[data-tone="4"]{background:light-dark(#ece6f7,rgb(205 184 245/.10))}
+.saves{padding:4px 2px}
+@media(min-width:900px){main{align-items:start}.stage{position:sticky!important;top:16px}}
+
+</style>
+<script>addEventListener("DOMContentLoaded",()=>{let i=0;document.querySelectorAll(".panel h2").forEach(h=>{const d=h.parentElement;if(d.classList.contains("panel"))return;d.classList.add("sec");d.dataset.tone=i++%5;});});</script>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:36px 20px 20px;color:var(--cream)}
+header p{margin:0}
+.door{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;opacity:.9}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--cream);font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.home:hover{text-decoration-thickness:2px}
+header h1{font-size:clamp(36px,6vw,52px);margin:6px 0 10px}
+.lede{max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header>
+  <a class="home" href="../../">← Back to the village</a>
+  <h1>The village photo booth</h1>
+  <p class="lede">Take one photo or a whole strip, retake any shot you don't love, then dress it up with booth filters, paper, doodles and stars. Save it when it's perfect.</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 20px 48px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.stage{position:sticky;top:16px}}
+.stage{background:var(--panel);border-radius:28px;padding:20px;display:grid;gap:10px;justify-items:center}
+#cv{display:block;width:100%;max-width:min(100%,calc(78vh * .75));height:auto;border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0/.2);touch-action:none;cursor:pointer}
+.under{font-size:14px;color:var(--muted);text-align:center;max-width:52ch;margin:0}
+#msgOut{min-height:1.4em;font-weight:500;text-align:center}
+</style>
+<main>
+  <section class="stage" aria-label="Photo preview">
+    <canvas id="cv" width="1200" height="1600" role="img" aria-label="Your photo booth picture"></canvas>
+    <p class="under">Tap an empty frame to take a photo. Drag a photo to move it, drag stickers anywhere.</p>
+    <div id="msgOut" aria-live="polite"></div>
+  </section>
+
+<style>
+.panel{background:var(--panel);border-radius:28px;padding:22px;display:grid;gap:26px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--pink);color:#1f2c43;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{display:block;font-size:15px;font-weight:500;margin:16px 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--pink);color:#1f2c43}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{min-height:46px;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--field);cursor:pointer;font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--pink);color:#1f2c43}
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.paper{min-height:64px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:flex-end;padding:5px 7px;background-size:cover;background-position:center;text-shadow:0 1px 2px rgb(0 0 0/.25)}
+.paper[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.swatches{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+input[type=color]{width:40px;height:40px;border:2px dashed var(--line);border-radius:50%;padding:0;background:none;cursor:pointer}
+.stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stickers.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stk{border-radius:14px;border:2px solid var(--line);background:var(--field);cursor:pointer;padding:4px;display:grid;place-items:center;min-height:56px}
+.stk canvas{width:48px;height:48px}
+.stickers.wide .stk canvas{width:84px;height:42px}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px;font-weight:500}
+label.sl output{color:var(--muted);font-weight:400}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:#c0578f;margin:0}
+input[type=text]{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--field)}
+.sel{border:2px dashed var(--line);border-radius:16px;padding:12px;margin-top:12px}
+.save{width:100%;font-size:17px}
+[hidden]{display:none!important}
+</style>
+  <aside class="panel" aria-label="Controls">
+    <div>
+      <h2>Photos</h2>
+      <p class="lbl" style="margin-top:0">How many shots</p>
+      <div class="seg" id="layout"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="take">Take a photo</button>
+        <button class="btn ghost" id="upload">Upload</button>
+      </div>
+      <input id="camIn" type="file" accept="image/*" capture="user" hidden>
+      <input id="fileIn" type="file" accept="image/*" hidden>
+      <p class="hint">On a phone, Take a photo opens your camera. On a computer, pick a photo you already have. Photos stay on your device.</p>
+      <div class="sel" id="slotSel" hidden>
+        <p style="margin:0 0 8px;font-weight:600" id="slotName">Photo 1</p>
+        <div class="row"><button class="btn" id="retake">Retake</button><button class="btn ghost" id="reupload">Replace</button><button class="btn ghost" id="remove">Remove</button></div>
+        <label class="sl" style="margin-top:8px">Zoom <output id="zoomOut"></output><input id="zoom" type="range" min="100" max="300" step="5"></label>
+      </div>
+    </div>
+
+    <div>
+      <h2>Look</h2>
+      <div class="chips" id="filters"></div>
+      <p class="hint">Tap the chosen look again to go back to the original photo.</p>
+    </div>
+
+    <div>
+      <h2>Paper</h2>
+      <div class="papers" id="papers"></div>
+      <p class="hint">Tap the chosen paper again to clear it.</p>
+    </div>
+
+    <div>
+      <h2>Photo edge</h2>
+      <div class="swatches" id="edgeColors"></div>
+      <label class="sl" id="edgeWrap" style="margin-top:8px">Edge width <output id="edgeOut"></output><input id="edgeW" type="range" min="6" max="40" step="1"></label>
+      <p class="hint">Pick a color to add an edge around each photo. Tap it again to remove it.</p>
+    </div>
+
+    <div>
+      <h2>Doodle</h2>
+      <div class="chips" id="doodles"></div>
+      <div id="doodleColorWrap"><p class="lbl">Doodle color</p><div class="swatches" id="doodleColors"></div></div>
+      <p class="hint">Tap the chosen doodle again to clear it.</p>
+    </div>
+
+    <div>
+      <h2>Stickers</h2>
+      <p class="lbl" style="margin-top:0">Text emojis</p>
+      <div class="stickers wide" id="stkText"></div>
+      <p class="lbl">Sprinkle stars</p>
+      <div class="seg" id="starStyle"><button data-v="gold">Gold</button><button data-v="pastel">Pastel</button><button data-v="silver">Silver</button><button data-v="doodle">Doodle</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="sprinkle">Sprinkle stars</button><button class="btn ghost" id="undo">Undo</button><button class="btn ghost" id="clear">Clear</button></div>
+      <p class="hint">Tap a text emoji to add it, then drag it into place. Sprinkle scatters stars around your photos; tap any star to move, resize or delete it.</p>
+      <div class="sel" id="stkSel" hidden>
+        <label class="sl">Size <output id="sizeOut"></output><input id="ssize" type="range" min="20" max="700" step="5"></label>
+        <label class="sl">Turn <output id="rotOut"></output><input id="srot" type="range" min="-180" max="180" step="5"></label>
+        <div id="stkColorWrap"><p class="lbl" style="margin-top:4px">Color</p><div class="swatches" id="stkColors"></div></div>
+        <button class="btn ghost" id="sdel" style="margin-top:10px">Delete sticker</button>
+      </div>
+    </div>
+
+    <button class="btn save" id="save">Save my photo ↓</button>
+  </aside>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:20px;max-width:min(92vw,600px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(15 22 35/.6)}
+dialog img{display:block;max-width:100%;max-height:65vh;margin:0 auto 12px;border-radius:8px}
+dialog p{margin:0 0 14px}
+</style>
+<dialog id="dlg">
+  <img id="dlgImg" alt="Your photo booth picture">
+  <p>To keep it, press and hold the picture (phone) or right-click it (computer), then choose Save image.</p>
+  <button class="btn" id="dlgClose">Done</button>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = 1200, H = 1600;
+const FILTERS = {booth: "Booth B&W", soft: "Soft B&W", sepia: "Sepia", blue: "Blue"};
+const PAPERS = {
+  blue:    {name: "Blue",    c: "#4985ba", dark: true,  file: true},
+  navy:    {name: "Navy",    c: "#091c41", dark: true,  file: true},
+  black:   {name: "Black",   c: "#1c1c1c", dark: true,  file: true},
+  graph:   {name: "Graph",   c: "#b7b9b5",              file: true},
+  collage: {name: "Collage", c: "#beb7b2",              file: true},
+  white:   {name: "White",   c: "#c8c9c6",              file: true},
+  cream:   {name: "Cream",   c: "#c8beb5",              file: true},
+  gray:    {name: "Gray",    c: "#7f7f7f", dark: true,  file: true},
+  stripes: {name: "Stripes", c: "#9b2142", dark: true}
+};
+const DOODLES = {none: "None", bow: "Bow frame", crayonBow: "Crayon bow", crayon: "Crayon stars", lace: "Pixel lace"};
+const EDGE_COLORS = ["#f7f5f0", "#efe6d2", "#f6dc7a", "#f4c6dc", "#a9cdee", "#1d2230"];
+const INK_COLORS = ["#ffffff", "#7cc07f", "#f0dc6a", "#f4a7c4", "#a9cdee", "#1d2230"];
+const STARS = ["gold", "pastel", "silver", "doodle", "ink", "sparkle", "bow", "heart"];
+const TEXTS = ["₊✩‧₊˚౨ৎ˚₊✩‧₊", "಄.", "⋆ ۶ৎ ˖", "˚˖𓍢ִ໋❀", ". * ❀˖ . ⋆.˚໑", "₊✩‧₊˚౨ৎ˚₊✩‧₊ ಄. ⋆ ۶ৎ ˖ ˚˖𓍢ִ໋❀₊✩‧₊ . * ❀˖ . ⋆.˚໑"];
+const EMOJI_FONT = `"Noto Sans", "Noto Sans Math", "Noto Sans Symbols 2", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Kannada", "Noto Sans Lao", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Egyptian Hieroglyphs", sans-serif`;
+const BRAILLE = {
+  swirl: ["⠀⠀⠀⡎⢉⠀⠀⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⢈⣁⠆⡀⠀⠀⠀⠀⣄⠀⠀","⠀⠀⠀⢳⢹⠁⠀⠱⡀⠀⠀⢈⠆⠀","⠀⠀⠀⠠⢾⣆⠀⠞⠁⠀⣠⠮⡤⡀","⠀⠀⠀⠀⠐⠹⢦⡀⠀⠰⠁⡀⢰⡁","⠀⠀⠀⢔⠞⠛⠶⣟⣦⣀⠀⠀⠛⠀","⠀⠀⠀⠌⣤⡴⠀⠀⠀⠉⠳⡰⡡⠄","⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⡀⠹⡄⠀","⠀⠀⠀⠀⠀⠀⠀⠀⡇⢄⠙⢀⢷⢁","⠀⠀⠀⠀⣀⣄⡀⠀⠑⠀⠀⠊⣸⢰","⠀⠀⠀⡔⠁⠠⠗⠀⠀⠀⠀⠀⡭⠄","⠀⠀⠀⢣⠀⠀⠲⣄⣀⣀⢤⡾⠁⠀","⠀⠀⠀⠀⠑⠢⠀⠀⢠⣴⣟⠍⠀⠀","⠐⠄⠄⠤⢐⡢⣀⡼⡾⠋⠀⠀⠀⠀","⠀⠀⢀⠔⣡⣞⠏⠀⠀⠀⠀⠀⠀⠀","⠀⠔⢡⠞⠁⡎⠀⠔⠒⡄⠀⠀⠀⠀","⡎⢰⠃⠀⠀⡗⠄⠁⣀⠆⠀⠀⠀⠀","⠀⠁⢀⠃⠀⠣⡀⠀⠀⠀⠀⣥⠀⠱","⠀⠀⡂⢧⡀⠐⢌⣀⠀⠀⢀⡠⢠⢀","⠀⠀⠂⠀⠁⠀⠀⢐⠩⣏⣋⡸⠗⠊","⠀⠀⠀⠀⠀⠈⠉⡆⢡⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠑⠤⠔⠁⣸⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠥⠃⠀⠀⠀⠀"],
+  star: ["⠀⠀⠀⢸⣦⡀⠀⠀⠀⠀⢀⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⢸⣏⠻⣶⣤⡶⢾⡿⠁⠀⢠⣄⡀⢀⣴⠀⠀⠀⠀⠀⠀⠀⠀⠀⠐⠀⠀⠀","⠀⠀⣀⣼⠷⠀⠀⠁⢀⣿⠃⠀⠀⢀⣿⣿⣿⣇⠀⠀⠀⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀","⠴⣾⣯⣅⣀⠀⠀⠀⠈⢻⣦⡀⠒⠻⠿⣿⡿⠿⠓⠂⠀⠀⢂⡇⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⠉⢻⡇⣤⣾⣿⣷⣿⣿⣤⠀⠀⣿⠁⠀⠀⠀⢀⣴⣿⣿⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠸⣿⡿⠏⠀⢀⠀⠀⠿⣶⣤⣤⣤⣄⣀⣴⣿⡿⢻⣿⡆⠂⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠟⠁⠀⢀⣼⠀⠀⠀⠹⣿⣟⠿⠿⠿⡿⠋⠀⠘⣿⣇⠀⠄⠀⠀⠀⠀","⠀⠀⠀⠀⠀⢳⣶⣶⣿⣿⣇⣀⠀⠀⠙⣿⣆⠀⠀⠀⠀⠀⠀⠛⠿⣿⣦⣤⣀⠀⠀","⠀⠀⠀⠀⠀⠀⣹⣿⣿⣿⣿⠿⠋⠁⠀⣹⣿⠳⠀⠀⠀⠀⠀⠀⢀⣠⣽⣿⡿⠟⠃","⠀⠀⠀⠈⠀⢰⠿⠛⠻⢿⡇⠀⠀⠀⣰⣿⠏⠀⠀⢀⠀⠀⠁⣾⣿⠟⠋⠁⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠋⠀⠀⣰⣿⣿⣾⣿⠿⢿⣷⣀⢀⣿⡇⠁⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⠀⠀⠀⠋⠉⠁⠀⠀⠀⠀⠙⢿⣿⣿⠇⠀⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀"]
+};
+const DEF = {layout: 2, filter: "booth", paper: "blue", edgeOn: false, edgeColor: "#f7f5f0", edgeW: 16, doodle: "bow", doodleColor: "#ffffff", caption: "", lastStar: "pastel"};
+const KEY = "photobooth-v2";
+let st = {...DEF};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) st = {...DEF, ...s}; } catch (e) {}
+if (st.filter && !FILTERS[st.filter]) st.filter = null; if (st.paper && !PAPERS[st.paper]) st.paper = null; if (st.doodle && !DOODLES[st.doodle]) st.doodle = null;
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+let dl = null;
+try { if (window.claude && claude.use) claude.use("downloads").then(x => { dl = x; }).catch(() => {}); } catch (e) {}
+
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const isDark = () => st.paper ? !!PAPERS[st.paper].dark : false;
+
+// ---------- braille art -> dots ----------
+const ART = {};
+for (const [k, lines] of Object.entries(BRAILLE)) {
+  const dots = [];
+  lines.forEach((line, row) => [...line].forEach((ch, col) => {
+    const b = ch.codePointAt(0) - 0x2800; if (b <= 0 || b > 255) return;
+    const map = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [0, 3], [1, 3]];
+    map.forEach(([dx, dy], i) => { if (b & (1 << i)) dots.push([col * 2 + dx, row * 4 + dy]); });
+  }));
+  const xs = dots.map(d => d[0]), ys = dots.map(d => d[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  ART[k] = {dots: dots.map(([x, y]) => [x - x0, y - y0]), cols: Math.max(...xs) - x0 + 1, rows: Math.max(...ys) - y0 + 1};
+}
+function drawArt(g, key, cx, cy, h, color) {
+  const a = ART[key], cell = h / a.rows, w = a.cols * cell, x0 = cx - w / 2, y0 = cy - h / 2, d = Math.max(1, cell * .72);
+  g.fillStyle = color; for (const [x, y] of a.dots) g.fillRect(x0 + x * cell, y0 + y * cell, d, d);
+}
+
+// ---------- state ----------
+const slots = [0, 1, 2, 3].map(() => ({img: null, cache: {}, ox: 0, oy: 0, zoom: 1}));
+let stickers = [], undoStack = [], selSlot = -1, selStk = -1, pendingSlot = -1;
+
+function boxes(n) {
+  if (n === 1) return [[240, 300, 720, 880]];
+  const [bw, bh, gap] = {2: [600, 600, 40], 3: [500, 400, 34], 4: [430, 300, 30]}[n];
+  const total = n * bh + (n - 1) * gap, y0 = (H - total) / 2 - 40;
+  return Array.from({length: n}, (_, i) => [(W - bw) / 2, y0 + i * (bh + gap), bw, bh]);
+}
+function bbox(bs) { const x0 = Math.min(...bs.map(b => b[0])), y0 = Math.min(...bs.map(b => b[1])); return [x0, y0, Math.max(...bs.map(b => b[0] + b[2])) - x0, Math.max(...bs.map(b => b[1] + b[3])) - y0]; }
+
+// ---------- photo filters ----------
+function filtered(slot, f) {
+  if (!f) return slot.img;
+  if (slot.cache[f]) return slot.cache[f];
+  const src = slot.img, c = mk(src.width, src.height), g = c.getContext("2d", {willReadFrequently: true});
+  g.drawImage(src, 0, 0);
+  const im = g.getImageData(0, 0, c.width, c.height), d = im.data, R = rng(99);
+  for (let i = 0; i < d.length; i += 4) {
+    const L = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2], n = R() - .5; let r, gg, b;
+    if (f === "booth") { let v = (L - 128) * 1.28 + 122 + n * 26; v = v < 18 ? 18 + v * .2 : v; r = gg = b = v; }
+    else if (f === "soft") { const v = (L - 128) * .92 + 138 + n * 12; r = gg = b = v; }
+    else if (f === "sepia") { const v = (L - 128) * 1.1 + 132 + n * 16; r = v * 1.08 + 10; gg = v * .98; b = v * .8; }
+    else { const v = (L - 128) * 1.08 + 132 + n * 14; r = v * .84 + 8; gg = v * .93 + 10; b = v * 1.04 + 26; }
+    d[i] = clamp(r, 0, 255); d[i + 1] = clamp(gg, 0, 255); d[i + 2] = clamp(b, 0, 255);
+  }
+  g.putImageData(im, 0, 0);
+  return (slot.cache[f] = c);
+}
+function coverGeom(slot, b) {
+  const [x, y, w, h] = b, iw = slot.img.width, ih = slot.img.height;
+  const s = Math.max(w / iw, h / ih) * slot.zoom, dw = iw * s, dh = ih * s, mx = (dw - w) / 2, my = (dh - h) / 2;
+  slot.ox = clamp(slot.ox, -mx, mx); slot.oy = clamp(slot.oy, -my, my);
+  return [x + (w - dw) / 2 + slot.ox, y + (h - dh) / 2 + slot.oy, dw, dh];
+}
+
+// ---------- paper ----------
+const imgs = {};
+function loadPaper(k) {
+  if (!k || !PAPERS[k].file || imgs[k]) return;
+  const im = new Image(); imgs[k] = im; im.onload = () => draw(); im.onerror = () => { imgs[k] = "failed"; }; im.src = `papers/${k}.jpg`;
+}
+const procCache = {};
+function noiseTile(seed, a) { const c = mk(256, 256), g = c.getContext("2d"), R = rng(seed); for (let i = 0; i < 9000; i++) { g.fillStyle = R() < .5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`; g.fillRect(R() * 256 | 0, R() * 256 | 0, 1, 1); } return c; }
+function procPaper(key) {
+  if (procCache[key]) return procCache[key];
+  const c = mk(W, H), g = c.getContext("2d");
+  g.fillStyle = key === "stripes" ? "#9b2142" : "#f3f1ec"; g.fillRect(0, 0, W, H);
+  if (key === "stripes") { g.fillStyle = "#b8395f"; for (let x = 0; x < W; x += 36) g.fillRect(x, 0, 18, H); }
+  g.fillStyle = g.createPattern(noiseTile(7, .05), "repeat"); g.fillRect(0, 0, W, H);
+  return (procCache[key] = c);
+}
+function drawPaper(g) {
+  const k = st.paper;
+  if (!k) { g.drawImage(procPaper("plain"), 0, 0); return; }
+  const p = PAPERS[k];
+  if (!p.file) { g.drawImage(procPaper(k), 0, 0); return; }
+  loadPaper(k); const im = imgs[k];
+  if (im && im !== "failed" && im.complete && im.naturalWidth) g.drawImage(im, 0, 0, W, H);
+  else { g.fillStyle = p.c; g.fillRect(0, 0, W, H); }
+}
+
+// ---------- doodle helpers ----------
+function starPath(g, x, y, r, k = 5, inner = .45, rot = 0) { g.beginPath(); for (let i = 0; i < k * 2; i++) { const rr = i % 2 ? r * inner : r, a = rot - Math.PI / 2 + i * Math.PI / k; g.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } g.closePath(); }
+function wobble(g, pts, R, j) { g.beginPath(); pts.forEach(([x, y], i) => { const X = x + (R() - .5) * j, Y = y + (R() - .5) * j; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); }
+function crayon(g, pts, color, w, R, passes = 3) {
+  g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = color;
+  for (let p = 0; p < passes; p++) { g.globalAlpha = .55; g.lineWidth = w * (.6 + R() * .5); wobble(g, pts, R, w * 1.2); g.stroke(); }
+  g.globalAlpha = 1;
+}
+function curve(a, b, c, d, n = 24) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]); } return out; }
+function bowAt(g, x, y, s, color, R, crayonish) {
+  const parts = [
+    curve([x, y], [x - s * .9, y - s * 1.1], [x - s * 1.2, y + s * .2], [x, y]),
+    curve([x, y], [x + s * .3, y - s * 1.3], [x + s * 1.3, y - s * .6], [x, y]),
+    curve([x, y], [x - s * .2, y + s * .5], [x - s * .9, y + s * .9], [x - s * 1.1, y + s * 1.5]),
+    curve([x, y], [x + s * .5, y + s * .3], [x + s * 1.1, y + s * .7], [x + s * 1.5, y + s * 1.2])
+  ];
+  for (const p of parts) crayonish ? crayon(g, p, color, s * .09, R) : (g.strokeStyle = color, g.lineWidth = s * .055, g.lineCap = "round", wobble(g, p, R, 1), g.stroke());
+}
+function frameAround(g, bb, pad, color, R, crayonish) {
+  const [x, y, w, h] = [bb[0] - pad, bb[1] - pad, bb[2] + 2 * pad, bb[3] + 2 * pad], pts = [], N = 26;
+  const edge = (ax, ay, bx, by) => { for (let i = 0; i <= N; i++) { const t = i / N; pts.push([ax + (bx - ax) * t + Math.sin(t * 9 + ax) * 4, ay + (by - ay) * t + Math.cos(t * 7 + ay) * 4]); } };
+  edge(x - 14, y + 6, x + w + 6, y - 4); edge(x + w, y - 10, x + w + 8, y + h + 4); edge(x + w + 4, y + h, x - 4, y + h + 8); edge(x, y + h + 14, x - 6, y - 8);
+  if (crayonish) crayon(g, pts, color, 9, R, 4); else { g.strokeStyle = color; g.lineWidth = 4; g.lineJoin = "round"; g.lineCap = "round"; wobble(g, pts, R, 1.5); g.stroke(); }
+  bowAt(g, x + w - 6, y - 6, 70, color, R, crayonish);
+}
+function crayonStar(g, x, y, r, color, R, rot) {
+  const pts = []; for (let i = 0; i <= 8; i++) { const rr = i % 2 ? r * .28 : r, a = rot + i * Math.PI / 4; pts.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]); }
+  crayon(g, pts, color, 10, R, 4);
+}
+
+// ---------- stickers ----------
+const PASTEL = ["#a9d6f5", "#cdb8f5", "#f7a8c4", "#a6e3c4", "#fbe38a", "#ffffff"];
+const mctx = mk(4, 4).getContext("2d");
+function extent(s) {
+  if (s.type === "text") { mctx.font = `${s.size}px ${EMOJI_FONT}`; return [Math.max(s.size, mctx.measureText(s.text).width), s.size * 1.3]; }
+  if (s.type === "braille") { const a = ART[s.art]; return [s.size * a.cols / a.rows, s.size]; }
+  return [s.size, s.size];
+}
+function drawSticker(g, s) {
+  const R = rng(s.seed);
+  g.save(); g.translate(s.x, s.y); g.rotate(s.rot * Math.PI / 180);
+  const r = s.size / 2;
+  const shadow = () => { g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = r * .12; g.shadowOffsetX = r * .05; g.shadowOffsetY = r * .08; };
+  if (s.type === "gold" || s.type === "silver") {
+    shadow(); starPath(g, 0, 0, r); const gr = g.createLinearGradient(-r, -r, r, r);
+    if (s.type === "gold") { gr.addColorStop(0, "#fbe7a1"); gr.addColorStop(.45, "#d9a530"); gr.addColorStop(.7, "#f6d777"); gr.addColorStop(1, "#a8741c"); }
+    else { gr.addColorStop(0, "#ffffff"); gr.addColorStop(.45, "#b9bcc4"); gr.addColorStop(.7, "#eef0f3"); gr.addColorStop(1, "#8c9099"); }
+    g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
+    g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = r * .05; starPath(g, 0, 0, r * .55); g.stroke();
+  } else if (s.type === "pastel") {
+    shadow(); starPath(g, 0, 0, r); g.fillStyle = s.color; g.fill(); g.shadowColor = "transparent";
+    const gr = g.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(0,0,0,.12)"); g.fillStyle = gr; g.fill();
+  } else if (s.type === "doodle") {
+    const pts = []; for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 4 / 5; pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+    g.strokeStyle = s.color || "#f0dc6a"; g.lineWidth = r * .08; g.lineCap = "round"; g.lineJoin = "round";
+    for (let p = 0; p < 2; p++) { wobble(g, pts, R, r * .12); g.stroke(); }
+  } else if (s.type === "ink") {
+    g.strokeStyle = s.color || "#1d2230"; g.lineWidth = Math.max(1.5, r * .09); g.lineCap = "round";
+    g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.moveTo(0, 0); g.lineTo(r * Math.cos(a), r * Math.sin(a)); } g.stroke();
+    g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; g.moveTo(r * .35 * Math.cos(a), r * .35 * Math.sin(a)); g.lineTo(r * .6 * Math.cos(a), r * .6 * Math.sin(a)); } g.stroke();
+  } else if (s.type === "sparkle") {
+    shadow(); g.fillStyle = s.color || "#ffffff"; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(0, 0, r, 0); g.quadraticCurveTo(0, 0, 0, r); g.quadraticCurveTo(0, 0, -r, 0); g.quadraticCurveTo(0, 0, 0, -r); g.fill();
+  } else if (s.type === "bow") {
+    bowAt(g, 0, -r * .2, r * .62, s.color || "#e8a3c0", R, false);
+  } else if (s.type === "heart") {
+    shadow(); g.fillStyle = s.color || "#e3536f"; g.beginPath(); g.moveTo(0, r * .8); g.bezierCurveTo(-r * 1.2, 0, -r * .6, -r * 1, 0, -r * .35); g.bezierCurveTo(r * .6, -r * 1, r * 1.2, 0, 0, r * .8); g.fill();
+    g.shadowColor = "transparent"; g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.ellipse(-r * .35, -r * .3, r * .14, r * .09, -.6, 0, 7); g.fill();
+  } else if (s.type === "text") {
+    g.font = `${s.size}px ${EMOJI_FONT}`; g.fillStyle = s.color; g.textAlign = "center"; g.textBaseline = "middle"; if ("direction" in g) g.direction = "ltr";
+    g.fillText(s.text, 0, 0);
+  } else if (s.type === "braille") {
+    drawArt(g, s.art, 0, 0, s.size, s.color);
+  }
+  g.restore();
+}
+const inkDefault = () => isDark() ? "#ffffff" : "#1d2230";
+function newSticker(type, x, y, size, extra = {}) {
+  const seed = (Math.random() * 1e9) | 0, rot = ["text", "braille"].includes(type) ? 0 : Math.round((Math.random() - .5) * 40);
+  const color = type === "pastel" ? PASTEL[(Math.random() * PASTEL.length) | 0]
+    : type === "bow" ? ["#e8a3c0", "#ffffff", "#9fd0a5"][(Math.random() * 3) | 0]
+    : type === "text" || type === "braille" ? inkDefault() : type === "doodle" ? "#f0dc6a" : type === "ink" ? "#1d2230" : type === "sparkle" ? "#ffffff" : type === "heart" ? "#e3536f" : null;
+  const def = {ink: 70, bow: 150, text: 64, braille: 300}[type] || 90;
+  return {type, x, y, size: size || def, rot, seed, color, ...extra};
+}
+function spotNearPhotos(R) {
+  const [x, y, w, h] = bbox(boxes(st.layout)), side = R() * 4 | 0, band = 90;
+  if (side === 0) return [x - band / 2 + R() * band - 10, y + R() * h];
+  if (side === 1) return [x + w + band / 2 - R() * band + 10, y + R() * h];
+  if (side === 2) return [x + R() * w, y - band / 2 + R() * band - 10];
+  return [x + R() * w, y + h + band / 2 - R() * band + 10];
+}
+
+// ---------- render ----------
+const cv = $("cv"), ctx = cv.getContext("2d");
+function render(g, preview) {
+  drawPaper(g);
+  const bs = boxes(st.layout), bb = bbox(bs), R = rng(42);
+  if (st.doodle === "lace") {
+    const a = ART.swirl, edge = st.edgeOn ? st.edgeW : 0, tuck = 18, right = bb[0] - edge + tuck, room = right - 18;
+    let h = Math.min(820, bb[3] * .85), w = h * a.cols / a.rows;
+    if (w > room) { w = room; h = w * a.rows / a.cols; }
+    drawArt(g, "swirl", right - w / 2, bb[1] + h / 2 + 10, h, st.doodleColor);
+  }
+  bs.forEach((b, i) => {
+    const s = slots[i], [x, y, w, h] = b;
+    if (st.edgeOn) { g.fillStyle = st.edgeColor; const e = st.edgeW; g.save(); g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = 16; g.shadowOffsetY = 6; g.fillRect(x - e, y - e, w + 2 * e, h + 2 * e); g.restore(); }
+    if (s.img) {
+      const [dx, dy, dw, dh] = coverGeom(s, b);
+      g.save(); if (!st.edgeOn) { g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fillStyle = "#000"; g.fillRect(x, y, w, h); g.shadowColor = "transparent"; }
+      g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(filtered(s, st.filter), dx, dy, dw, dh); g.restore();
+    } else {
+      g.fillStyle = "rgba(255,255,255,.22)"; g.fillRect(x, y, w, h);
+      if (preview) {
+        const light = isDark() && !st.edgeOn;
+        g.setLineDash([14, 10]); g.strokeStyle = light ? "rgba(255,255,255,.85)" : "rgba(31,44,67,.6)"; g.lineWidth = 3; g.strokeRect(x + 6, y + 6, w - 12, h - 12); g.setLineDash([]);
+        g.fillStyle = g.strokeStyle; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 44px Inter, sans-serif";
+        g.fillText(`Photo ${i + 1}`, x + w / 2, y + h / 2 - 26); g.font = "32px Inter, sans-serif"; g.fillText("Tap to take it", x + w / 2, y + h / 2 + 26);
+      }
+    }
+  });
+  if (st.doodle === "bow") frameAround(g, bb, 46, st.doodleColor, R, false);
+  if (st.doodle === "crayonBow") frameAround(g, bb, 46, st.doodleColor, R, true);
+  if (st.doodle === "crayon") { crayonStar(g, bb[0] - 10, bb[1] - 10, 110, st.doodleColor, R, .3); crayonStar(g, bb[0] + bb[2] + 10, bb[1] + bb[3] - 30, 120, st.doodleColor, R, .1); }
+  if (st.doodle === "lace") drawArt(g, "star", bb[0] + bb[2] + 10, bb[1] + bb[3] + 10, 230, st.doodleColor);
+  for (const s of stickers) drawSticker(g, s);
+  if (preview) {
+    g.lineWidth = 4; g.setLineDash([12, 8]); g.strokeStyle = "#f7cfe8";
+    if (selSlot >= 0 && selSlot < st.layout) { const [x, y, w, h] = bs[selSlot]; g.strokeRect(x - 4, y - 4, w + 8, h + 8); }
+    const s = stickers[selStk];
+    if (s) { const [w, h] = extent(s); g.save(); g.translate(s.x, s.y); g.rotate(s.rot * Math.PI / 180); g.strokeRect(-w / 2 - 10, -h / 2 - 10, w + 20, h + 20); g.restore(); }
+    g.setLineDash([]);
+  }
+}
+let raf = 0;
+const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => render(ctx, true)); };
+
+// ---------- photos in ----------
+const say = t => { $("msgOut").textContent = t; };
+function nextSlot() { if (selSlot >= 0 && selSlot < st.layout && !slots[selSlot].img) return selSlot; for (let i = 0; i < st.layout; i++) if (!slots[i].img) return i; return selSlot >= 0 && selSlot < st.layout ? selSlot : 0; }
+function openPicker(i, camera) { pendingSlot = i; const inp = camera ? $("camIn") : $("fileIn"); inp.value = ""; inp.click(); }
+function loadInto(i, f) {
+  if (!f || !/^image\//.test(f.type)) { say("That doesn't look like a photo. Try a JPG or PNG."); return; }
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = mk(Math.round(img.width * k), Math.round(img.height * k));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+    Object.assign(slots[i], {img: c, cache: {}, ox: 0, oy: 0, zoom: 1});
+    selSlot = i; selStk = -1; say(""); syncSel(); draw();
+  };
+  img.onerror = () => say("Couldn't open that photo. Try a JPG or PNG.");
+  img.src = URL.createObjectURL(f);
+}
+for (const id of ["camIn", "fileIn"]) $(id).addEventListener("change", e => { if (pendingSlot >= 0) loadInto(pendingSlot, e.target.files[0]); });
+$("take").addEventListener("click", () => openPicker(nextSlot(), true));
+$("upload").addEventListener("click", () => openPicker(nextSlot(), false));
+$("retake").addEventListener("click", () => openPicker(selSlot, true));
+$("reupload").addEventListener("click", () => openPicker(selSlot, false));
+$("remove").addEventListener("click", () => { Object.assign(slots[selSlot], {img: null, cache: {}}); syncSel(); draw(); });
+$("zoom").addEventListener("input", e => { if (selSlot >= 0) { slots[selSlot].zoom = +e.target.value / 100; $("zoomOut").textContent = e.target.value + "%"; draw(); } });
+
+// ---------- pointer ----------
+const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+function hitSticker(s, x, y) {
+  const a = -s.rot * Math.PI / 180, dx = x - s.x, dy = y - s.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), [w, h] = extent(s);
+  return Math.abs(lx) < w / 2 + 12 && Math.abs(ly) < h / 2 + 12;
+}
+let drag = null;
+cv.addEventListener("pointerdown", e => {
+  const [x, y] = toCanvas(e);
+  for (let i = stickers.length - 1; i >= 0; i--) if (hitSticker(stickers[i], x, y)) {
+    const s = stickers[i]; selStk = i; selSlot = -1; drag = {kind: "stk", i, x, y, sx: s.x, sy: s.y, moved: false}; cv.setPointerCapture(e.pointerId); syncSel(); draw(); return; }
+  const bs = boxes(st.layout);
+  for (let i = 0; i < bs.length; i++) { const [bx, by, bw, bh] = bs[i]; if (x >= bx && x <= bx + bw && y >= by && y <= by + bh) {
+    drag = {kind: "slot", i, x, y, ox: slots[i].ox, oy: slots[i].oy, moved: false}; cv.setPointerCapture(e.pointerId); return; } }
+  selStk = -1; selSlot = -1; syncSel(); draw();
+});
+cv.addEventListener("pointermove", e => {
+  if (!drag) return; const [x, y] = toCanvas(e), dx = x - drag.x, dy = y - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 8) return;
+  if (!drag.moved && drag.kind === "stk") pushUndo();
+  drag.moved = true;
+  if (drag.kind === "stk") { const s = stickers[drag.i]; s.x = clamp(drag.sx + dx, 0, W); s.y = clamp(drag.sy + dy, 0, H); }
+  else if (slots[drag.i].img) { slots[drag.i].ox = drag.ox + dx; slots[drag.i].oy = drag.oy + dy; selSlot = drag.i; }
+  draw();
+});
+cv.addEventListener("pointerup", () => {
+  if (drag && drag.kind === "slot" && !drag.moved) {
+    selSlot = drag.i; selStk = -1; syncSel(); draw();
+    if (!slots[drag.i].img) openPicker(drag.i, true);
+  } else if (drag && drag.kind === "slot") syncSel();
+  drag = null;
+});
+cv.addEventListener("pointercancel", () => { drag = null; });
+
+// ---------- sticker ui ----------
+function pushUndo() { undoStack.push(JSON.stringify(stickers)); if (undoStack.length > 40) undoStack.shift(); }
+function addSticker(type, extra = {}) {
+  pushUndo(); const R = rng((Math.random() * 1e9) | 0); let [x, y] = spotNearPhotos(R); const bb = bbox(boxes(st.layout));
+  let size;
+  if (type === "text" && extra.text.length > 20) { x = W / 2; y = Math.max(70, bb[1] - 95); size = 40; }
+  if (type === "braille") { size = extra.art === "swirl" ? 360 : 220; x = extra.art === "swirl" ? Math.max(100, bb[0] - 30) : bb[0] + bb[2]; y = extra.art === "swirl" ? bb[1] + 200 : bb[1] + bb[3]; }
+  stickers.push(newSticker(type, x, y, size, extra)); selStk = stickers.length - 1; selSlot = -1;
+  if (["gold", "pastel", "silver", "doodle", "ink"].includes(type)) { st.lastStar = type; persist(); }
+  syncSel(); draw();
+}
+function iconCanvas(b, s, bg) {
+  const c = b.querySelector("canvas"), g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
+  if (bg) { g.fillStyle = bg; g.beginPath(); g.roundRect ? g.roundRect(0, 0, c.width, c.height, 14) : g.rect(0, 0, c.width, c.height); g.fill(); }
+  drawSticker(g, s);
+}
+function buildStickerButtons() {
+  $("stkText").innerHTML = TEXTS.map((t, i) => `<button class="stk" data-i="${i}" aria-label="Add text emoji sticker"><canvas width="168" height="84"></canvas></button>`).join("");
+  for (const b of $("stkText").children) b.addEventListener("click", () => addSticker("text", {text: TEXTS[+b.dataset.i]}));
+  paintIcons();
+}
+function paintIcons() {
+  for (const b of $("stkText").children) {
+    const text = TEXTS[+b.dataset.i]; mctx.font = `40px ${EMOJI_FONT}`; const w = mctx.measureText(text).width, size = Math.min(44, 40 * 150 / Math.max(1, w));
+    iconCanvas(b, {type: "text", text, x: 84, y: 44, size, rot: 0, seed: 1, color: "#1d2230"});
+  }
+}
+$("starStyle").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.lastStar = b.dataset.v; persist(); press($("starStyle"), "v", st.lastStar); });
+$("sprinkle").addEventListener("click", () => {
+  pushUndo(); const R = rng((Math.random() * 1e9) | 0), t = st.lastStar;
+  for (let i = 0; i < 14; i++) { const [x, y] = spotNearPhotos(R); stickers.push(newSticker(t, x, y, (t === "ink" ? 40 : 34) + R() * 50)); }
+  selStk = -1; syncSel(); draw();
+});
+$("undo").addEventListener("click", () => { if (!undoStack.length) return; stickers = JSON.parse(undoStack.pop()); selStk = -1; syncSel(); draw(); });
+$("clear").addEventListener("click", () => { if (!stickers.length) return; pushUndo(); stickers = []; selStk = -1; syncSel(); draw(); });
+$("ssize").addEventListener("input", e => { const s = stickers[selStk]; if (!s) return; s.size = +e.target.value; $("sizeOut").textContent = s.size; draw(); });
+$("srot").addEventListener("input", e => { const s = stickers[selStk]; if (!s) return; s.rot = +e.target.value; $("rotOut").textContent = s.rot + "°"; draw(); });
+for (const id of ["ssize", "srot"]) $(id).addEventListener("pointerdown", () => pushUndo());
+$("sdel").addEventListener("click", () => { if (selStk < 0) return; pushUndo(); stickers.splice(selStk, 1); selStk = -1; syncSel(); draw(); });
+addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && selStk >= 0 && document.activeElement === document.body) { pushUndo(); stickers.splice(selStk, 1); selStk = -1; syncSel(); draw(); } });
+
+// ---------- swatch rows ----------
+function swatchRow(box, colors, current, onPick, customId) {
+  box.innerHTML = colors.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join("") + `<input type="color" id="${customId}" aria-label="Custom color">`;
+  for (const b of box.querySelectorAll(".sw")) b.setAttribute("aria-pressed", b.dataset.c === current);
+  const cin = box.querySelector("input"); cin.value = /^#[0-9a-f]{6}$/i.test(current || "") ? current : "#ffffff";
+  box.onclick = e => { const b = e.target.closest(".sw"); if (b) onPick(b.dataset.c, true); };
+  cin.oninput = e => onPick(e.target.value, false);
+}
+function renderEdge() {
+  swatchRow($("edgeColors"), EDGE_COLORS, st.edgeOn ? st.edgeColor : null, (c, fromSwatch) => {
+    if (fromSwatch && st.edgeOn && st.edgeColor === c) st.edgeOn = false; else { st.edgeOn = true; st.edgeColor = c; }
+    persist(); renderEdge(); draw();
+  }, "edgeCustom");
+  $("edgeWrap").hidden = !st.edgeOn; $("edgeW").value = st.edgeW; $("edgeOut").textContent = st.edgeW + "px";
+}
+$("edgeW").addEventListener("input", e => { st.edgeW = +e.target.value; $("edgeOut").textContent = st.edgeW + "px"; persist(); draw(); });
+function renderDoodleColors() {
+  $("doodleColorWrap").hidden = !st.doodle;
+  swatchRow($("doodleColors"), INK_COLORS, st.doodleColor, c => { st.doodleColor = c; persist(); renderDoodleColors(); draw(); }, "doodleCustom");
+}
+function renderStkColors() {
+  const s = stickers[selStk], show = s && s.color && !["gold", "silver"].includes(s.type);
+  $("stkColorWrap").hidden = !show; if (!show) return;
+  const colors = s.type === "pastel" ? PASTEL : INK_COLORS.concat(s.type === "heart" ? ["#e3536f"] : []);
+  swatchRow($("stkColors"), colors, s.color, c => { pushUndo(); s.color = c; renderStkColors(); draw(); }, "stkCustom");
+}
+
+// ---------- toggle chips (tap again to clear) ----------
+const press = (box, attr, v) => { for (const b of box.children) b.setAttribute("aria-pressed", b.dataset[attr] === String(v)); };
+$("filters").innerHTML = Object.entries(FILTERS).map(([k, n]) => `<button class="chip" data-k="${k}">${n}</button>`).join("");
+const stripeThumb = (() => { const c = mk(150, 200), g = c.getContext("2d"); g.drawImage(procPaper("stripes"), 0, 0, 1200, 1600, 0, 0, 150, 200); return c.toDataURL("image/jpeg", .8); })();
+$("papers").innerHTML = Object.entries(PAPERS).map(([k, p]) => `<button class="paper" data-k="${k}" style="background-color:${p.c};background-image:url(${p.file ? `papers/thumb-${k}.jpg` : stripeThumb});color:${p.dark ? "#fbf5e8" : "#1f2c43"}">${p.name}</button>`).join("");
+$("doodles").innerHTML = Object.entries(DOODLES).map(([k, n]) => `<button class="chip" data-k="${k}">${n}</button>`).join("");
+const DOODLE_DEFAULT = {bow: () => "#ffffff", crayonBow: () => "#7cc07f", crayon: () => "#7cc07f", lace: () => isDark() ? "#ffffff" : "#1d2230"};
+function toggle(id, key, after) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const v = b.dataset.k;
+    st[key] = st[key] === v || v === "none" ? null : v; if (after) after(st[key]); persist(); sync(); draw();
+  });
+}
+toggle("filters", "filter");
+toggle("papers", "paper", v => loadPaper(v));
+toggle("doodles", "doodle", v => { if (v) st.doodleColor = DOODLE_DEFAULT[v](); });
+$("layout").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.layout = +b.dataset.v; if (selSlot >= st.layout) selSlot = -1; persist(); sync(); draw(); });
+
+function syncSel() {
+  const showSlot = selSlot >= 0 && selSlot < st.layout && slots[selSlot].img;
+  $("slotSel").hidden = !showSlot;
+  if (showSlot) { $("slotName").textContent = `Photo ${selSlot + 1}`; const z = Math.round(slots[selSlot].zoom * 100); $("zoom").value = z; $("zoomOut").textContent = z + "%"; }
+  const s = stickers[selStk]; $("stkSel").hidden = !s;
+  if (s) { $("ssize").value = s.size; $("sizeOut").textContent = s.size; $("srot").value = s.rot; $("rotOut").textContent = s.rot + "°"; }
+  renderStkColors();
+  $("undo").disabled = !undoStack.length; $("clear").disabled = !stickers.length;
+  const filled = slots.slice(0, st.layout).filter(s => s.img).length;
+  $("take").textContent = filled >= st.layout ? "Retake a photo" : filled ? `Take photo ${nextSlot() + 1}` : "Take a photo";
+}
+function sync() {
+  press($("layout"), "v", st.layout); press($("filters"), "k", st.filter); press($("papers"), "k", st.paper); press($("doodles"), "k", st.doodle || "none");
+  if (!["gold", "pastel", "silver", "doodle"].includes(st.lastStar)) st.lastStar = "pastel";
+  press($("starStyle"), "v", st.lastStar); renderEdge(); renderDoodleColors(); syncSel();
+}
+
+$("save").addEventListener("click", async () => {
+  if (!slots.slice(0, st.layout).some(s => s.img)) { say("Take or upload a photo first."); return; }
+  const c = mk(W, H); render(c.getContext("2d"), false);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .93));
+  if (!blob) { say("Couldn't make the picture. Please try again."); return; }
+  if (dl) {
+    try { await dl.save({filename: "photo-booth.jpg", data: blob}); say("Saved! Look in your downloads."); return; }
+    catch (e) { if (e && e.code === "declined") { say("Not saved."); return; } if (e && e.code === "rate_limited") { say("One moment, then try again."); return; } }
+  }
+  if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "photo-booth.jpg"; document.body.appendChild(a); a.click(); a.remove(); say("Saved! Look in your downloads."); return; }
+  $("dlgImg").src = URL.createObjectURL(blob); $("dlg").showModal();
+});
+$("dlgClose").addEventListener("click", () => $("dlg").close());
+
+buildStickerButtons(); sync(); loadPaper(st.paper); draw();
+setTimeout(() => Object.keys(PAPERS).forEach(loadPaper), 1500);
+const fontFams = ["Special Elite", "Noto Sans", "Noto Sans Math", "Noto Sans Symbols 2", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Kannada", "Noto Sans Lao", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Egyptian Hieroglyphs"];
+Promise.all(fontFams.map(f => document.fonts.load(`40px "${f}"`, TEXTS.join("")).catch(() => null))).then(() => { paintIcons(); draw(); });
+}
+</script>
+</body>
+</html>

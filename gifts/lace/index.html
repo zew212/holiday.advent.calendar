@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lace filter</title>
+<meta name="claude:search" content="A photo filter that turns an uploaded picture into a stitched pixel grid that looks like lace, cross-stitch, beadwork, mirror tiles, punched paper or a filet crochet chart. Pick a style, adjust the number of stitches, shading, symmetry and colors, then save the result as an image. Soft blue and cream holiday look, like a gift from an advent calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#567aa0,#1b273b);--panel:light-dark(#fbf5e8,#243149);--ink:light-dark(#1f2c43,#f3ecdf);--muted:light-dark(#5b6580,#b8c0d0);--line:light-dark(#dccfb8,#3a4a66);--pink:#f7cfe8;--cream:#fbf5e8;--field:light-dark(#efe6d5,#1d283c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="layout-tones">
+.panel{gap:14px!important;padding:16px!important}
+.sec{padding:18px 16px;border-radius:20px;margin-top:0!important}
+.sec[data-tone="0"]{background:light-dark(#fbe6ee,rgb(247 168 196/.10))}
+.sec[data-tone="1"]{background:light-dark(#e5eef8,rgb(169 205 238/.10))}
+.sec[data-tone="2"]{background:light-dark(#f9efcf,rgb(246 220 122/.09))}
+.sec[data-tone="3"]{background:light-dark(#e4f0e3,rgb(166 227 196/.09))}
+.sec[data-tone="4"]{background:light-dark(#ece6f7,rgb(205 184 245/.10))}
+.saves{padding:4px 2px}
+@media(min-width:900px){main{align-items:start}.stage{position:sticky!important;top:16px}}
+@media(min-width:900px){#cv{max-height:calc(100vh - 130px);width:auto;height:auto}}
+</style>
+<script>addEventListener("DOMContentLoaded",()=>{let i=0;document.querySelectorAll(".panel h2").forEach(h=>{const d=h.parentElement;if(d.classList.contains("panel"))return;d.classList.add("sec");d.dataset.tone=i++%5;});});</script>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:36px 20px 20px;color:var(--cream)}
+header p{margin:0}
+.door{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;opacity:.9}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--cream);font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.home:hover{text-decoration-thickness:2px}
+header h1{font-size:clamp(36px,6vw,52px);margin:6px 0 10px}
+.lede{max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header>
+  <a class="home" href="../../">← Back to the village</a>
+  <h1>Turn a photo into lace</h1>
+  <p class="lede">Upload any picture and it gets stitched, beaded or punched into a little grid, like old lace and cross-stitch. Save the result to print, frame, or use on a card.</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 20px 48px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+.stage{background:var(--panel);border-radius:28px;padding:20px;display:grid;justify-items:center;gap:10px;position:relative;min-height:360px;align-content:center}
+.stage.drag{outline:3px dashed var(--pink);outline-offset:-10px}
+#cv{display:block;border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0/.18);max-width:100%}
+.under{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;width:100%;font-size:14px;color:var(--muted)}
+#msg{min-height:1.4em;color:var(--ink);font-weight:500}
+</style>
+<main>
+  <section class="stage" id="stage" aria-label="Preview">
+    <canvas id="cv" role="img" aria-label="Lace version of your picture"></canvas>
+    <div class="under"><span id="srcnote">Sample heart. Upload your own picture to stitch it.</span><span id="meta"></span></div>
+    <div id="msg" aria-live="polite"></div>
+  </section>
+
+<style>
+.panel{background:var(--panel);border-radius:28px;padding:22px;display:grid;gap:22px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--ink);background:var(--pink);color:#1f2c43;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{display:grid;gap:6px;justify-items:center;padding:8px 6px;border-radius:16px;border:2px solid var(--line);background:var(--field);cursor:pointer;font-size:13px;font-weight:500;line-height:1.2;text-align:center}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
+.chip canvas{width:72px;height:52px;border-radius:6px;display:block}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px;font-weight:500}
+label.sl output{color:var(--muted);font-weight:400}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:#c0578f;margin:0}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--pink);color:#1f2c43}
+.lbl{font-size:15px;font-weight:500;margin:14px 0 6px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:500;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:#c0578f}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors label{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px 4px 4px;border:2px solid var(--line);border-radius:999px;font-size:15px;font-weight:500;cursor:pointer}
+.colors input{width:38px;height:38px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer}
+.save{width:100%;font-size:17px}
+</style>
+  <aside class="panel" aria-label="Controls">
+    <div>
+      <h2>Your picture</h2>
+      <div class="row">
+        <label class="btn" for="file">Choose a photo</label>
+        <input id="file" type="file" accept="image/*" hidden>
+      </div>
+      <p class="note">Or drop it on the preview. Your photo stays on your device and is never uploaded.</p>
+    </div>
+
+    <div>
+      <h2>Style</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div>
+      <h2>Stitches</h2>
+      <label class="sl">Stitches across <output id="colsOut"></output><input id="cols" type="range" min="24" max="140" step="2"></label>
+      <label class="sl">Contrast <output id="conOut"></output><input id="con" type="range" min="40" max="260" step="5"></label>
+      <label class="sl">Brightness <output id="briOut"></output><input id="bri" type="range" min="-50" max="50" step="1"></label>
+      <p class="lbl">Shading</p>
+      <div class="seg" id="shade"><button data-v="solid">Solid</button><button data-v="mesh">Mesh</button><button data-v="scatter">Scatter</button></div>
+      <p class="lbl">Symmetry</p>
+      <div class="seg" id="sym"><button data-v="none">None</button><button data-v="mirror">Mirror</button><button data-v="quad">Four-way</button></div>
+      <label class="check"><input id="swap" type="checkbox"> Swap stitched and empty areas</label>
+      <label class="check"><input id="border" type="checkbox"> Lace border</label>
+    </div>
+
+    <div>
+      <h2>Colors</h2>
+      <div class="colors">
+        <label><input id="thread" type="color"> Thread</label>
+        <label><input id="fabric" type="color"> Fabric</label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="resetColors">Reset colors</button><button class="btn ghost" id="resetAll">Start over</button></div>
+    </div>
+
+    <button class="btn save" id="save">Save my lace ↓</button>
+  </aside>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:20px;max-width:min(92vw,720px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(15 22 35/.6)}
+dialog img{display:block;max-width:100%;max-height:65vh;margin:0 auto 12px;border-radius:10px}
+dialog p{margin:0 0 14px}
+</style>
+<dialog id="dlg">
+  <img id="dlgImg" alt="Your lace picture">
+  <p>To keep it, press and hold the image (phone) or right-click it (computer), then choose Save image.</p>
+  <button class="btn" id="dlgClose">Done</button>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const STYLES = {
+  cross:  {name:"Cross-stitch",   thread:"#b3232b", fabric:"#efe5d3"},
+  beads:  {name:"Pearl beads",    thread:"#fbf8f2", fabric:"#9d8c93"},
+  mirror: {name:"Mirror tiles",   thread:"#d6d3cb", fabric:"#e9ebee"},
+  paper:  {name:"Punched paper",  thread:"#2a1c14", fabric:"#c99561"},
+  chart:  {name:"Filet chart",    thread:"#45464a", fabric:"#fafaf6"},
+  dots:   {name:"Needlepoint",    thread:"#1f1f22", fabric:"#e8e8ea"}
+};
+const DEF = {style:"cross", cols:64, con:130, bri:0, shade:"mesh", sym:"none", swap:false, border:true, thread:null, fabric:null};
+const KEY = "lace-filter-v1";
+let st = {...DEF};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && STYLES[s.style]) st = {...DEF, ...s}; } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+let dl = null;
+try { if (window.claude && claude.use) claude.use("downloads").then(x => { dl = x; }).catch(() => {}); } catch (e) {}
+
+// ---------- color helpers ----------
+const hex2 = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mix = (c, f) => c.map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f));
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const threadOf = () => st.thread || STYLES[st.style].thread;
+const fabricOf = () => st.fabric || STYLES[st.style].fabric;
+const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return (n ^ (n >>> 16)) >>> 0; };
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+// ---------- sample motif ----------
+function sample() {
+  const c = mk(480, 430), g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 480, 430);
+  const gr = g.createRadialGradient(200, 170, 10, 240, 220, 230);
+  gr.addColorStop(0, "#0d0d0d"); gr.addColorStop(.55, "#3a3a3a"); gr.addColorStop(1, "#9a9a9a");
+  g.fillStyle = gr; g.beginPath();
+  g.moveTo(240, 375); g.bezierCurveTo(40, 245, 90, 45, 240, 145); g.bezierCurveTo(390, 45, 440, 245, 240, 375); g.fill();
+  g.fillStyle = "#fff"; g.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 22 : 52, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(240 + r * Math.cos(a), 222 + r * Math.sin(a)); }
+  g.fill();
+  g.fillStyle = "#2a2a2a";
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; g.beginPath(); g.arc(240 + 205 * Math.cos(a), 215 + 200 * Math.sin(a), 9, 0, 7); g.fill(); }
+  return c;
+}
+let src = sample(), isSample = true;
+
+// ---------- grid ----------
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function computeGrid() {
+  const w = src.width, h = src.height;
+  const C = st.cols, R = Math.max(4, Math.min(220, Math.round(C * h / w)));
+  const mw = Math.min(w, C * 6), mh = Math.max(1, Math.round(mw * h / w));
+  const mid = mk(mw, mh), m = mid.getContext("2d");
+  m.fillStyle = "#fff"; m.fillRect(0, 0, mw, mh); m.imageSmoothingQuality = "high"; m.drawImage(src, 0, 0, mw, mh);
+  const sm = mk(C, R), s = sm.getContext("2d", {willReadFrequently: true});
+  s.imageSmoothingQuality = "high"; s.drawImage(mid, 0, 0, C, R);
+  const px = s.getImageData(0, 0, C, R).data;
+  const L = new Float32Array(C * R);
+  for (let i = 0; i < C * R; i++) L[i] = (.2126 * px[i*4] + .7152 * px[i*4+1] + .0722 * px[i*4+2]) / 255;
+  if (st.sym !== "none") for (let y = 0; y < R; y++) for (let x = Math.ceil(C / 2); x < C; x++) L[y*C+x] = L[y*C+(C-1-x)];
+  if (st.sym === "quad") for (let y = Math.ceil(R / 2); y < R; y++) for (let x = 0; x < C; x++) L[y*C+x] = L[(R-1-y)*C+x];
+  const k = st.con / 100, b = st.bri / 100, D = new Float32Array(C * R);
+  for (let i = 0; i < C * R; i++) { let v = Math.min(1, Math.max(0, 1 - ((L[i] - .5) * k + .5 + b))); D[i] = st.swap ? 1 - v : v; }
+  const on = new Uint8Array(C * R);
+  if (st.shade === "solid") for (let i = 0; i < C * R; i++) on[i] = D[i] > .5;
+  else if (st.shade === "mesh") for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) on[y*C+x] = D[y*C+x] > (BAYER[(y%4)*4 + x%4] + .5) / 16;
+  else {
+    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+      const i = y*C+x, o = D[i], n = o > .5 ? 1 : 0, e = o - n; on[i] = n;
+      if (x + 1 < C) D[i+1] += e * 7/16;
+      if (y + 1 < R) { if (x > 0) D[i+C-1] += e * 3/16; D[i+C] += e * 5/16; if (x + 1 < C) D[i+C+1] += e / 16; }
+    }
+  }
+  if (!st.border) return {C, R, on};
+  const C2 = C + 6, R2 = R + 6, o2 = new Uint8Array(C2 * R2);
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) o2[(y+3)*C2 + x+3] = on[y*C+x];
+  for (let x = 1; x < C2 - 1; x += 2) { o2[C2 + x] = 1; o2[(R2-2)*C2 + x] = 1; }
+  for (let y = 1; y < R2 - 1; y += 2) { o2[y*C2 + 1] = 1; o2[y*C2 + C2-2] = 1; }
+  return {C: C2, R: R2, on: o2};
+}
+
+// ---------- textures & sprites ----------
+const texCache = new Map();
+function texture(style, fab) {
+  const key = style + fab; if (texCache.has(key)) return texCache.get(key);
+  const c = mk(128, 128), g = c.getContext("2d"), r = rng(7), f = hex2(fab);
+  g.fillStyle = fab; g.fillRect(0, 0, 128, 128);
+  if (style === "cross" || style === "chart") for (let i = 0; i < 128; i += 3) {
+    g.fillStyle = css(mix(f, -.3), r() * .07); g.fillRect(0, i, 128, 1);
+    g.fillStyle = css(mix(f, -.3), r() * .07); g.fillRect(i, 0, 1, 128);
+  }
+  if (style === "paper") for (let i = 0; i < 140; i++) {
+    g.strokeStyle = css(mix(f, -.5), .09); g.lineWidth = 1; g.beginPath();
+    const x = r() * 128, y = r() * 128, a = r() * 6.3, l = 4 + r() * 10;
+    g.moveTo(x, y); g.lineTo(x + l * Math.cos(a), y + l * Math.sin(a)); g.stroke();
+  }
+  if (style === "mirror") for (let i = 0; i < 14; i++) {
+    const x = r() * 128, y = r() * 128, gr = g.createRadialGradient(x, y, 0, x, y, 30);
+    gr.addColorStop(0, "rgba(255,255,255,.18)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  for (let i = 0; i < 2600; i++) { g.fillStyle = r() < .5 ? "rgba(0,0,0,.06)" : "rgba(255,255,255,.07)"; g.fillRect(r() * 128 | 0, r() * 128 | 0, 1, 1); }
+  texCache.set(key, c); return c;
+}
+
+function sprites(style, thr, n) {
+  const t = hex2(thr), out = [];
+  for (let v = 0; v < 4; v++) {
+    const c = mk(n, n), g = c.getContext("2d"), r = rng(v * 9973 + 11), cx = n / 2;
+    if (style === "beads") {
+      const rad = n * .36;
+      g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.arc(cx + n*.05, cx + n*.07, rad, 0, 7); g.fill();
+      const gr = g.createRadialGradient(cx - rad*.35, cx - rad*.4, rad*.1, cx, cx, rad);
+      gr.addColorStop(0, css(mix(t, .6))); gr.addColorStop(.6, css(t)); gr.addColorStop(1, css(mix(t, -.3)));
+      g.fillStyle = gr; g.beginPath(); g.arc(cx, cx, rad * (.94 + r() * .1), 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.arc(cx - rad*.35, cx - rad*.4, rad*.17, 0, 7); g.fill();
+    } else if (style === "cross") {
+      const j = () => (r() - .5) * n * .08, a = n * .2, b = n * .8, lw = n * .2;
+      g.lineCap = "round";
+      const leg = (x1, y1, x2, y2, col) => {
+        g.strokeStyle = css(mix(t, -.4), .7); g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        g.strokeStyle = css(col); g.lineWidth = lw; g.stroke();
+        g.strokeStyle = css(mix(t, .3), .6); g.lineWidth = lw * .3; g.beginPath(); g.moveTo(x1 - n*.03, y1 - n*.03); g.lineTo(x2 - n*.03, y2 - n*.03); g.stroke();
+      };
+      leg(a + j(), b + j(), b + j(), a + j(), mix(t, -.12));
+      leg(a + j(), a + j(), b + j(), b + j(), t);
+    } else if (style === "mirror") {
+      const i = n * .07, w = n - 2 * i, col = mix(t, (r() - .45) * .9);
+      const gr = g.createLinearGradient(0, 0, n, n);
+      gr.addColorStop(0, css(mix(col, .4))); gr.addColorStop(.5, css(col)); gr.addColorStop(1, css(mix(col, -.3)));
+      g.fillStyle = gr; g.fillRect(i, i, w, w);
+      g.save(); g.beginPath(); g.rect(i, i, w, w); g.clip();
+      const p = r() * n; g.fillStyle = "rgba(255,255,255,.38)"; g.beginPath();
+      g.moveTo(p - n*.3, n); g.lineTo(p, n); g.lineTo(p + n*.5, 0); g.lineTo(p + n*.2, 0); g.fill(); g.restore();
+      g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = Math.max(1, n * .03); g.strokeRect(i, i, w, w);
+    } else if (style === "paper") {
+      const i = n * .17 + (r() - .5) * n * .04, w = n - 2 * n * .17, e = Math.max(1, n * .07);
+      g.fillStyle = css(t); g.fillRect(i, i, w, w);
+      g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(i, i, w, e); g.fillRect(i, i, e, w);
+      g.fillStyle = "rgba(255,236,210,.45)"; g.fillRect(i, i + w - e, w, e); g.fillRect(i + w - e, i, e, w);
+    } else if (style === "chart") {
+      g.fillStyle = css(t, .16); g.fillRect(0, 0, n, n);
+      g.strokeStyle = css(t); g.lineWidth = Math.max(1, n * .09); g.lineCap = "round"; g.beginPath();
+      g.moveTo(n*.22, n*.22); g.lineTo(n*.78, n*.78); g.moveTo(n*.78, n*.22); g.lineTo(n*.22, n*.78); g.stroke();
+    } else {
+      g.fillStyle = css(t); g.beginPath(); g.arc(cx, cx, n * (.2 + r() * .05), 0, 7); g.fill();
+    }
+    out.push(c);
+  }
+  return out;
+}
+
+// ---------- render ----------
+function render(cv, grid, s, style = st.style, thr = threadOf(), fab = fabricOf()) {
+  const {C, R, on} = grid, W = Math.round((C + 2) * s), H = Math.round((R + 2) * s);
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  g.fillStyle = g.createPattern(texture(style, fab), "repeat"); g.fillRect(0, 0, W, H);
+  if (style === "beads" || style === "cross") {
+    g.fillStyle = css(mix(hex2(fab), -.45), style === "beads" ? .28 : .14);
+    const d = Math.max(1, s * .1);
+    for (let y = 1; y <= R + 1; y++) for (let x = 1; x <= C + 1; x++) g.fillRect(x * s - d / 2, y * s - d / 2, d, d);
+  }
+  const sp = sprites(style, thr, Math.max(2, Math.ceil(s)));
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (on[y * C + x]) g.drawImage(sp[hash(x, y) & 3], (x + 1) * s, (y + 1) * s, s, s);
+  if (style === "chart") {
+    const t = hex2(thr);
+    for (let i = 0; i <= C; i++) { g.fillStyle = css(t, i % 10 ? .3 : .7); g.fillRect((i + 1) * s - (i % 10 ? .5 : 1), s, i % 10 ? 1 : 2, R * s); }
+    for (let i = 0; i <= R; i++) { g.fillStyle = css(t, i % 10 ? .3 : .7); g.fillRect(s, (i + 1) * s - (i % 10 ? .5 : 1), C * s, i % 10 ? 1 : 2); }
+  }
+}
+
+// ---------- preview ----------
+const stage = $("stage"), cv = $("cv");
+let raf = 0;
+function draw() {
+  const grid = computeGrid();
+  const W = stage.clientWidth - 40, H = Math.max(300, innerHeight * .72);
+  const s = Math.max(1, Math.min(W / (grid.C + 2), H / (grid.R + 2)));
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  render(cv, grid, s * dpr);
+  cv.style.width = (grid.C + 2) * s + "px"; cv.style.height = (grid.R + 2) * s + "px";
+  $("meta").textContent = `${grid.C} × ${grid.R} stitches`;
+}
+const queue = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); persist(); };
+let lastW = 0;
+const ro = new ResizeObserver(() => { if (stage.clientWidth !== lastW) { lastW = stage.clientWidth; queue(); } });
+ro.observe(stage);
+
+// ---------- controls ----------
+const HEART = ["011011", "111111", "011110", "001100"];
+const chipGrid = {C: 6, R: 4, on: Uint8Array.from(HEART.join(""), ch => +ch)};
+$("chips").innerHTML = Object.entries(STYLES).map(([k, v]) => `<button class="chip" data-k="${k}"><canvas></canvas>${v.name}</button>`).join("");
+for (const b of $("chips").children) {
+  const k = b.dataset.k; render(b.querySelector("canvas"), chipGrid, 18, k, STYLES[k].thread, STYLES[k].fabric);
+  b.addEventListener("click", () => { st.style = k; st.thread = st.fabric = null; sync(); queue(); });
+}
+function sync() {
+  for (const b of $("chips").children) b.setAttribute("aria-pressed", b.dataset.k === st.style);
+  for (const [id, key] of [["shade", "shade"], ["sym", "sym"]]) for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === st[key]);
+  $("cols").value = st.cols; $("colsOut").textContent = st.cols;
+  $("con").value = st.con; $("conOut").textContent = st.con + "%";
+  $("bri").value = st.bri; $("briOut").textContent = (st.bri > 0 ? "+" : "") + st.bri;
+  $("swap").checked = st.swap; $("border").checked = st.border;
+  $("thread").value = threadOf(); $("fabric").value = fabricOf();
+}
+const range = (id, key) => $(id).addEventListener("input", e => { st[key] = +e.target.value; sync(); queue(); });
+range("cols", "cols"); range("con", "con"); range("bri", "bri");
+for (const id of ["shade", "sym"]) $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st[id] = b.dataset.v; sync(); queue(); });
+for (const id of ["swap", "border"]) $(id).addEventListener("change", e => { st[id] = e.target.checked; queue(); });
+for (const id of ["thread", "fabric"]) $(id).addEventListener("input", e => { st[id] = e.target.value; queue(); });
+$("resetColors").addEventListener("click", () => { st.thread = st.fabric = null; sync(); queue(); });
+$("resetAll").addEventListener("click", () => { st = {...DEF}; src = sample(); isSample = true; $("srcnote").textContent = "Sample heart. Upload your own picture to stitch it."; sync(); queue(); });
+
+const say = t => { $("msg").textContent = t; };
+function loadFile(f) {
+  if (!f || !/^image\//.test(f.type)) { say("That doesn't look like an image. Try a JPG or PNG."); return; }
+  const img = new Image();
+  img.onload = () => { src = img; isSample = false; $("srcnote").textContent = "Your picture"; say(""); queue(); };
+  img.onerror = () => say("Couldn't open that image. Try saving it as a JPG or PNG first.");
+  img.src = URL.createObjectURL(f);
+}
+$("file").addEventListener("change", e => loadFile(e.target.files[0]));
+stage.addEventListener("dragover", e => { e.preventDefault(); stage.classList.add("drag"); });
+stage.addEventListener("dragleave", () => stage.classList.remove("drag"));
+stage.addEventListener("drop", e => { e.preventDefault(); stage.classList.remove("drag"); loadFile(e.dataTransfer.files[0]); });
+addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if (it) loadFile(it.getAsFile()); });
+
+// ---------- save ----------
+$("save").addEventListener("click", async () => {
+  const grid = computeGrid();
+  const s = Math.max(8, Math.min(24, Math.floor(3600 / Math.max(grid.C + 2, grid.R + 2))));
+  const c = mk(1, 1); render(c, grid, s);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  if (!blob) { say("Couldn't make the image. Try fewer stitches."); return; }
+  if (dl) {
+    try { await dl.save({filename: `lace-${st.style}.png`, data: blob}); say("Saved! Look in your downloads."); return; }
+    catch (e) {
+      if (e && e.code === "declined") { say("Not saved."); return; }
+      if (e && e.code === "rate_limited") { say("One moment, then try again."); return; }
+    }
+  }
+  if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `lace-${st.style}.png`; document.body.appendChild(a); a.click(); a.remove(); say("Saved! Look in your downloads."); return; }
+  $("dlgImg").src = URL.createObjectURL(blob);
+  $("dlg").showModal();
+});
+$("dlgClose").addEventListener("click", () => $("dlg").close());
+
+sync(); queue();
+}
+</script>
+</body>

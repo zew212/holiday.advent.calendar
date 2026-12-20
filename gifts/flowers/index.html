@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flower arrangement</title>
+<meta name="claude:search" content="Build your own flower arrangement from hand-drawn flowers: a burgundy lily, lavender asters, yellow blossoms and sage sprigs. Drag stems into a vase, turn, resize, flip and recolor them, pick a vase and a scanned paper background, add a little gift tag and save the picture. Soft blue and cream holiday look, like a gift from an advent calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#567aa0,#1b273b);--panel:light-dark(#fbf5e8,#243149);--ink:light-dark(#1f2c43,#f3ecdf);--muted:light-dark(#5b6580,#b8c0d0);--line:light-dark(#dccfb8,#3a4a66);--pink:#f7cfe8;--cream:#fbf5e8;--field:light-dark(#efe6d5,#1d283c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="layout-tones">
+.panel{gap:14px!important;padding:16px!important}
+.sec{padding:18px 16px;border-radius:20px;margin-top:0!important}
+.sec[data-tone="0"]{background:light-dark(#fbe6ee,rgb(247 168 196/.10))}
+.sec[data-tone="1"]{background:light-dark(#e5eef8,rgb(169 205 238/.10))}
+.sec[data-tone="2"]{background:light-dark(#f9efcf,rgb(246 220 122/.09))}
+.sec[data-tone="3"]{background:light-dark(#e4f0e3,rgb(166 227 196/.09))}
+.sec[data-tone="4"]{background:light-dark(#ece6f7,rgb(205 184 245/.10))}
+.saves{padding:4px 2px}
+@media(min-width:900px){main{align-items:start}.stage{position:sticky!important;top:16px}}
+
+</style>
+<script>addEventListener("DOMContentLoaded",()=>{let i=0;document.querySelectorAll(".panel h2").forEach(h=>{const d=h.parentElement;if(d.classList.contains("panel"))return;d.classList.add("sec");d.dataset.tone=i++%5;});});</script>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:36px 20px 20px;color:var(--cream)}
+header p{margin:0}
+.door{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;opacity:.9}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--cream);font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.home:hover{text-decoration-thickness:2px}
+header h1{font-size:clamp(36px,6vw,52px);margin:6px 0 10px}
+.lede{max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header>
+  <a class="home" href="../../">← Back to the village</a>
+  <h1>Arrange your own flowers</h1>
+  <p class="lede">Pick stems and drag them into the vase. Turn them, resize them, change their colors, then add a little tag and save your bouquet.</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 20px 48px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.stage{position:sticky;top:16px}}
+.stage{background:var(--panel);border-radius:28px;padding:20px;display:grid;gap:12px;justify-items:center}
+#cv{display:block;width:100%;max-width:min(100%,calc(74vh * .8));height:auto;border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0/.18);touch-action:none;cursor:grab}
+.under{font-size:14px;color:var(--muted);text-align:center;margin:0}
+.stageBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:min(100%,calc(74vh * .8))}
+.stageBtns .btn{width:100%;min-height:52px;font-size:16px;padding:10px 8px}
+#msgOut{min-height:1.4em;font-weight:500;text-align:center;margin:0}
+</style>
+<main>
+  <section class="stage" aria-label="Your arrangement">
+    <canvas id="cv" width="1200" height="1500" role="img" aria-label="Your flower arrangement"></canvas>
+    <div class="stageBtns">
+      <button class="btn" id="undo">Undo</button>
+      <button class="btn dark" id="clear">Clear all</button>
+      <button class="btn ghost" id="reset">Start over</button>
+    </div>
+    <p class="under">Drag a flower to move it. Tap a flower to change it.</p>
+    <p id="msgOut" aria-live="polite"></p>
+  </section>
+
+<style>
+.panel{background:var(--panel);border-radius:28px;padding:22px;display:grid;gap:26px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--pink);color:#1f2c43;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.dark{background:#1f2c43;color:#fbf5e8;border-color:#1f2c43}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.flowers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fl{border-radius:14px;border:2px solid var(--line);background:#fbfaf6;cursor:pointer;padding:6px 4px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:500;line-height:1.15;text-align:center;color:#1f2c43}
+.fl canvas{width:60px;height:70px}
+.vases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.vs{border-radius:14px;border:2px solid var(--line);background:#fbfaf6;cursor:pointer;padding:4px;display:grid;place-items:center;min-height:64px}
+.vs[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--ink)}
+.vs canvas{width:50px;height:56px}
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.paper{min-height:56px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:flex-end;padding:5px 7px;background-size:cover;background-position:center;text-shadow:0 1px 2px rgb(0 0 0/.25)}
+.paper[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.swatches{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sel{border:2px dashed var(--line);border-radius:16px;padding:14px}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px;font-weight:500}
+label.sl output{color:var(--muted);font-weight:400}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:#c0578f;margin:0}
+input[type=text]{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--field)}
+.save{width:100%;font-size:17px}
+[hidden]{display:none!important}
+</style>
+  <aside class="panel" aria-label="Controls">
+    <div>
+      <h2>Flowers</h2>
+      <div class="flowers" id="flowers"></div>
+      <p class="hint">Tap a flower to add it to the vase.</p>
+      <div class="sel" id="selBox" hidden style="margin-top:14px">
+        <p style="margin:0 0 4px;font-weight:600" id="selName">Lily</p>
+        <p class="lbl" style="margin-top:4px">Color</p>
+        <div class="swatches" id="colors"></div>
+        <label class="sl" style="margin-top:10px">Size <output id="sizeOut"></output><input id="size" type="range" min="40" max="200" step="5"></label>
+        <label class="sl">Turn <output id="rotOut"></output><input id="rot" type="range" min="-90" max="90" step="1"></label>
+        <div class="row" style="margin-top:6px">
+          <button class="btn ghost" id="flip">Flip</button>
+          <button class="btn ghost" id="fwd">Bring forward</button>
+          <button class="btn ghost" id="back">Send back</button>
+          <button class="btn ghost" id="dup">Duplicate</button>
+          <button class="btn dark" id="del">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Vase</h2>
+      <div class="vases" id="vases"></div>
+    </div>
+
+    <div>
+      <h2>Background</h2>
+      <div class="papers" id="bgs"></div>
+      <p class="hint">Tap the chosen background again to clear it.</p>
+    </div>
+
+    <div>
+      <h2>Gift tag</h2>
+      <input id="tag" type="text" maxlength="40" placeholder="For you, with love">
+      <p class="hint">Write a short message for a little tag on the vase. Leave it empty for no tag.</p>
+    </div>
+
+    <button class="btn save" id="save">Save my flowers ↓</button>
+  </aside>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:20px;max-width:min(92vw,600px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(15 22 35/.6)}
+dialog img{display:block;max-width:100%;max-height:65vh;margin:0 auto 12px;border-radius:8px}
+dialog p{margin:0 0 14px}
+</style>
+<dialog id="dlg">
+  <img id="dlgImg" alt="Your flower arrangement">
+  <p>To keep it, press and hold the picture (phone) or right-click it (computer), then choose Save image.</p>
+  <button class="btn" id="dlgClose">Done</button>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = 1200, H = 1500, VX = 600, VB = 1380, K = 0.7;
+const PIECES = {
+  lily:       {name: "Lily",           w: 858, h: 1606, ax: 651.3, ay: 1593, stem: true,  base: "#641617", mask: (h, s, l) => s > .35 && (h < .06 || h > .95)},
+  bigAster:   {name: "Big aster",      w: 694, h: 1602, ax: 195.5, ay: 1589, stem: true,  base: "#9d91fb", mask: (h, s, l) => h > .62 && h < .82 && s > .25},
+  smallAster: {name: "Small aster",    w: 336, h: 1058, ax: 258.7, ay: 1045, stem: true,  base: "#9d91fb", mask: (h, s, l) => h > .62 && h < .82 && s > .25},
+  sprigTall:  {name: "Tall sprig",     w: 232, h: 1634, ax: 141.7, ay: 1620, stem: true,  base: "#a3c19e", mask: (h, s, l) => h > .2 && h < .45},
+  sprigCurve: {name: "Curly sprig",    w: 712, h: 1018, ax: 694.4, ay: 1004, stem: true,  base: "#a3c19e", mask: (h, s, l) => h > .2 && h < .45},
+  yellow1:    {name: "Blossom",        w: 268, h: 282,  ax: 133,   ay: 140.5, stem: false, base: "#f2ee8a", mask: (h, s, l) => s > .5 && h > .11 && h < .2 && l > .6},
+  yellow2:    {name: "Blossom",        w: 328, h: 326,  ax: 169,   ay: 166,  stem: false, base: "#f2ee8a", mask: (h, s, l) => s > .5 && h > .11 && h < .2 && l > .6}
+};
+const PICK = ["lily", "bigAster", "smallAster", "yellow1", "sprigTall", "sprigCurve", "yellow2"];
+const COLORS = {
+  lily: [["Burgundy", null], ["Pink", "#d45f8a"], ["Peach", "#ec9a70"], ["Plum", "#6b3a7a"], ["Navy", "#283a6e"], ["White", "#f4efe6"]],
+  aster: [["Lavender", null], ["Pink", "#f29cc4"], ["Sky", "#8fc0f0"], ["Coral", "#f2906f"], ["White", "#f6f3ff"]],
+  sprig: [["Sage", null], ["Olive", "#9aa35a"], ["Deep green", "#4f7a55"], ["Silver", "#a9b8c4"]],
+  yellow: [["Yellow", null], ["Pink", "#f7b6cf"], ["Peach", "#f6c39b"], ["Blue", "#b7d3f5"], ["White", "#fbf8ee"]]
+};
+const colorSet = p => p === "lily" ? COLORS.lily : p.includes("Aster") ? COLORS.aster : p.startsWith("sprig") ? COLORS.sprig : COLORS.yellow;
+const VASES = {mine: "Your vase", jar: "Glass jar", pot: "Terracotta", bud: "Bud vase", blue: "Blue and white"};
+const BGS = {
+  white: {name: "White", c: "#c8c9c6", file: 1}, cream: {name: "Cream", c: "#c8beb5", file: 1}, graph: {name: "Graph", c: "#b7b9b5", file: 1},
+  blue: {name: "Blue", c: "#4985ba", file: 1, dark: 1}, navy: {name: "Navy", c: "#091c41", file: 1, dark: 1}, black: {name: "Black", c: "#1c1c1c", file: 1, dark: 1},
+  gray: {name: "Gray", c: "#7f7f7f", file: 1, dark: 1}, collage: {name: "Collage", c: "#beb7b2", file: 1}, stripes: {name: "Stripes", c: "#9b2142", dark: 1}
+};
+const toC = (ox, oy) => [VX + (ox + 1748.75) * 1.4, VB + (oy - 30580) * 1.4];
+const DEFAULT_ITEMS = [
+  ["sprigTall", -1717.17, 30482.0], ["lily", -1714.16, 30488.59], ["yellow1", -1760.5, 29892.25], ["yellow2", -1926.5, 30051.0],
+  ["sprigCurve", -1727.80, 30461.0], ["smallAster", -1734.65, 30442.5], ["bigAster", -1710.41, 30490.49]
+].map(([p, ox, oy]) => { const [x, y] = toC(ox, oy); return {p, x: Math.round(x), y: Math.round(y), rot: 0, s: 1, flip: false, color: null}; });
+const DEF = {items: DEFAULT_ITEMS, vase: "mine", bg: null, tag: ""};
+const KEY = "flowers-v1";
+let st = structuredClone(DEF);
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.items)) st = {...structuredClone(DEF), ...s, items: s.items.filter(i => PIECES[i.p])}; } catch (e) {}
+if (!VASES[st.vase]) st.vase = "mine"; if (st.bg && !BGS[st.bg]) st.bg = null;
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+let undo = [], sel = -1;
+
+let dl = null;
+try { if (window.claude && claude.use) claude.use("downloads").then(x => { dl = x; }).catch(() => {}); } catch (e) {}
+
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- images ----------
+const IMG = {}, ALPHA = {}; let loaded = 0;
+const names = [...Object.keys(PIECES), "vase"];
+for (const n of names) {
+  const im = new Image(); im.onload = () => {
+    if (PIECES[n]) { try { const c = mk(im.width, im.height), g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]; ALPHA[n] = {a, w: c.width, h: c.height}; } catch (e) { ALPHA[n] = null; } }
+    loaded++; if (loaded === names.length) { buildButtons(); draw(); }
+  };
+  im.src = `art/${n}.png`; IMG[n] = im;
+}
+// ---------- recolor ----------
+const hex2 = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+function rgb2hsl(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); let h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l]; }
+function hsl2rgb(h, s, l) { if (!s) return [l, l, l]; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)]; }
+const tintCache = new Map();
+function pieceImg(p, color) {
+  if (!color) return IMG[p];
+  try { return tintImg(p, color); } catch (e) { return IMG[p]; }
+}
+function tintImg(p, color) {
+  const key = p + color; if (tintCache.has(key)) return tintCache.get(key);
+  const P = PIECES[p], im = IMG[p], c = mk(im.width, im.height), g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(im, 0, 0);
+  const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+  const [bh, bs, bl] = rgb2hsl(...hex2(P.base)), [th, ts, tl] = rgb2hsl(...hex2(color));
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue;
+    const [h, s, l] = rgb2hsl(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+    if (!P.mask(h, s, l)) continue;
+    const ns = clamp(s * (ts / Math.max(.05, bs)), 0, 1), nl = clamp(l + (tl - bl), 0, 1), [r, gg, b] = hsl2rgb(th, ns, nl);
+    d[i] = r * 255; d[i + 1] = gg * 255; d[i + 2] = b * 255;
+  }
+  g.putImageData(id, 0, 0); tintCache.set(key, c); return c;
+}
+
+// ---------- backgrounds ----------
+const bgImgs = {};
+function loadBg(k) { if (!k || !BGS[k].file || bgImgs[k]) return; const im = new Image(); bgImgs[k] = im; im.onload = draw; im.onerror = () => { bgImgs[k] = "failed"; }; im.src = `papers/${k}.jpg`; }
+let noise = null;
+function noiseTile() { if (noise) return noise; const c = mk(160, 160), g = c.getContext("2d"), R = rng(5); for (let i = 0; i < 3000; i++) { g.fillStyle = R() < .5 ? "rgba(0,0,0,.035)" : "rgba(255,255,255,.06)"; g.fillRect(R() * 160 | 0, R() * 160 | 0, 1, 1); } return (noise = c); }
+function drawCover(g, im, w, h) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s; g.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh); }
+let stripes = null;
+function stripeCanvas() { if (stripes) return stripes; const c = mk(600, 750), g = c.getContext("2d"); g.fillStyle = "#9b2142"; g.fillRect(0, 0, 600, 750); g.fillStyle = "#b8395f"; for (let x = 0; x < 600; x += 18) g.fillRect(x, 0, 9, 750); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, 600, 750); return (stripes = c); }
+function drawBg(g) {
+  const k = st.bg;
+  if (!k) { g.fillStyle = "#f7f5f1"; g.fillRect(0, 0, W, H); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, W, H); return; }
+  if (k === "stripes") { drawCover(g, stripeCanvas(), W, H); return; }
+  loadBg(k); const im = bgImgs[k];
+  if (im && im !== "failed" && im.complete && im.naturalWidth) drawCover(g, im, W, H); else { g.fillStyle = BGS[k].c; g.fillRect(0, 0, W, H); }
+}
+
+// ---------- vases (all share bottom VB, centered VX) ----------
+const VTOP = {mine: VB - 260, jar: VB - 340, pot: VB - 300, bud: VB - 430, blue: VB - 320};
+function vasePath(g, k, s = 1) {
+  g.beginPath();
+  if (k === "jar") { const w = 170 * s; g.moveTo(VX - w + 26, VB - 340 * s); g.lineTo(VX + w - 26, VB - 340 * s); g.quadraticCurveTo(VX + w - 10, VB - 300 * s, VX + w, VB - 270 * s); g.lineTo(VX + w, VB - 30 * s); g.quadraticCurveTo(VX + w, VB, VX + w - 30, VB); g.lineTo(VX - w + 30, VB); g.quadraticCurveTo(VX - w, VB, VX - w, VB - 30 * s); g.lineTo(VX - w, VB - 270 * s); g.quadraticCurveTo(VX - w + 10, VB - 300 * s, VX - w + 26, VB - 340 * s); }
+  else if (k === "pot") { g.moveTo(VX - 190 * s, VB - 300 * s); g.lineTo(VX + 190 * s, VB - 300 * s); g.lineTo(VX + 190 * s, VB - 240 * s); g.lineTo(VX + 165 * s, VB - 240 * s); g.lineTo(VX + 130 * s, VB); g.lineTo(VX - 130 * s, VB); g.lineTo(VX - 165 * s, VB - 240 * s); g.lineTo(VX - 190 * s, VB - 240 * s); }
+  else if (k === "bud") { g.moveTo(VX - 46 * s, VB - 430 * s); g.lineTo(VX + 46 * s, VB - 430 * s); g.lineTo(VX + 40 * s, VB - 300 * s); g.bezierCurveTo(VX + 200 * s, VB - 250 * s, VX + 180 * s, VB - 10 * s, VX + 90 * s, VB); g.lineTo(VX - 90 * s, VB); g.bezierCurveTo(VX - 180 * s, VB - 10 * s, VX - 200 * s, VB - 250 * s, VX - 40 * s, VB - 300 * s); }
+  else if (k === "blue") { g.moveTo(VX - 70 * s, VB - 320 * s); g.lineTo(VX + 70 * s, VB - 320 * s); g.lineTo(VX + 64 * s, VB - 280 * s); g.bezierCurveTo(VX + 230 * s, VB - 240 * s, VX + 220 * s, VB - 20 * s, VX + 110 * s, VB); g.lineTo(VX - 110 * s, VB); g.bezierCurveTo(VX - 220 * s, VB - 20 * s, VX - 230 * s, VB - 240 * s, VX - 64 * s, VB - 280 * s); }
+  g.closePath();
+}
+function drawVase(g, k) {
+  if (k === "mine") { const im = IMG.vase; g.save(); g.shadowColor = "rgba(0,0,0,.18)"; g.shadowBlur = 18; g.shadowOffsetY = 8; g.drawImage(im, VX - im.width * K / 2, VB - im.height * K, im.width * K, im.height * K); g.restore(); return; }
+  g.save(); g.shadowColor = "rgba(0,0,0,.18)"; g.shadowBlur = 18; g.shadowOffsetY = 8;
+  if (k === "jar") {
+    vasePath(g, k); g.fillStyle = "rgba(196,222,232,.30)"; g.fill(); g.shadowColor = "transparent";
+    g.save(); vasePath(g, k); g.clip(); g.fillStyle = "rgba(160,205,220,.28)"; g.fillRect(VX - 200, VB - 180, 400, 180); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 3; g.beginPath(); g.moveTo(VX - 170, VB - 180); g.lineTo(VX + 170, VB - 180); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(VX - 140, VB - 300, 16, 260); g.fillRect(VX - 112, VB - 300, 6, 260); g.restore();
+    vasePath(g, k); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.stroke(); g.strokeStyle = "rgba(90,120,135,.35)"; g.lineWidth = 2; g.stroke();
+  } else if (k === "pot") {
+    vasePath(g, k); const gr = g.createLinearGradient(VX - 190, 0, VX + 190, 0); gr.addColorStop(0, "#a8512f"); gr.addColorStop(.35, "#cf774d"); gr.addColorStop(1, "#9c4a2b"); g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
+    g.fillStyle = "rgba(0,0,0,.14)"; g.fillRect(VX - 165, VB - 240, 330, 12);
+    g.save(); vasePath(g, k); g.clip(); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(VX - 200, VB - 310, 400, 320); g.restore();
+  } else if (k === "bud") {
+    vasePath(g, k); const gr = g.createLinearGradient(VX - 190, 0, VX + 190, 0); gr.addColorStop(0, "#e6e2da"); gr.addColorStop(.35, "#fbfaf6"); gr.addColorStop(1, "#d6d1c7"); g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
+    vasePath(g, k); g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 2; g.stroke();
+  } else if (k === "blue") {
+    vasePath(g, k); g.fillStyle = "#f7f6f2"; g.fill(); g.shadowColor = "transparent";
+    g.save(); vasePath(g, k); g.clip(); g.fillStyle = "#2d4e9a";
+    g.fillRect(VX - 240, VB - 300, 480, 16); g.fillRect(VX - 240, VB - 40, 480, 14);
+    const R = rng(4); for (let y = VB - 255; y < VB - 60; y += 38) for (let x = VX - 220 + ((y / 38) % 2) * 19; x < VX + 220; x += 38) { g.beginPath(); g.arc(x, y, 6 + R() * 2, 0, 7); g.fill(); }
+    g.strokeStyle = "#2d4e9a"; g.lineWidth = 5; g.beginPath(); for (let x = VX - 230; x < VX + 230; x += 30) { g.moveTo(x, VB - 70); g.quadraticCurveTo(x + 15, VB - 95, x + 30, VB - 70); } g.stroke();
+    g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(VX - 90, VB - 170, 22, 70, -.2, 0, 7); g.fill(); g.restore();
+    vasePath(g, k); g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 2; g.stroke();
+  }
+  g.restore();
+}
+function drawTag(g) {
+  const t = st.tag.trim(); if (!t) return;
+  const top = VTOP[st.vase], sx = VX - (st.vase === "bud" ? 44 : st.vase === "blue" ? 66 : 150), sy = top + (st.vase === "mine" ? 40 : 26);
+  g.font = `30px "Special Elite", "Courier New", monospace`;
+  const words = t.split(" "), lines = []; let line = "";
+  for (const w of words) { const tt = line ? line + " " + w : w; if (g.measureText(tt).width > 220 && line) { lines.push(line); line = w; } else line = tt; } if (line) lines.push(line);
+  const tw = Math.max(170, Math.min(260, Math.max(...lines.map(l => g.measureText(l).width)) + 56)), th = 70 + lines.length * 36;
+  const cx = sx - 160, cy = sy + 110;
+  g.strokeStyle = "#e9e1d2"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(sx - 50, sy + 10, cx + 40, cy - th / 2 - 50, cx + 6, cy - th / 2 + 18); g.stroke();
+  g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 1; g.stroke();
+  g.save(); g.translate(cx, cy); g.rotate(-.12);
+  g.shadowColor = "rgba(0,0,0,.22)"; g.shadowBlur = 10; g.shadowOffsetY = 4;
+  g.beginPath(); g.moveTo(-tw / 2 + 28, -th / 2); g.lineTo(tw / 2 - 28, -th / 2); g.lineTo(tw / 2, -th / 2 + 28); g.lineTo(tw / 2, th / 2); g.lineTo(-tw / 2, th / 2); g.lineTo(-tw / 2, -th / 2 + 28); g.closePath();
+  g.fillStyle = "#cfae80"; g.fill(); g.shadowColor = "transparent";
+  g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fill();
+  g.fillStyle = "#f3ece0"; g.beginPath(); g.arc(0, -th / 2 + 22, 9, 0, 7); g.fill(); g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = "#2b2420"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `30px "Special Elite", "Courier New", monospace`;
+  lines.forEach((l, i) => g.fillText(l, 0, -th / 2 + 62 + i * 36));
+  g.restore();
+}
+
+// ---------- items ----------
+function drawItem(g, it) {
+  const P = PIECES[it.p], im = pieceImg(it.p, it.color);
+  g.save(); g.translate(it.x, it.y); g.rotate(it.rot * Math.PI / 180); g.scale((it.flip ? -1 : 1) * K * it.s, K * it.s);
+  g.drawImage(im, -P.ax, -P.ay); g.restore();
+}
+function itemCorners(it) {
+  const P = PIECES[it.p], s = K * it.s, a = it.rot * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), f = it.flip ? -1 : 1;
+  return [[0, 0], [P.w, 0], [P.w, P.h], [0, P.h]].map(([u, v]) => { const x = (u - P.ax) * s * f, y = (v - P.ay) * s; return [it.x + x * c - y * sn, it.y + x * sn + y * c]; });
+}
+function hit(it, x, y) {
+  const P = PIECES[it.p], A = ALPHA[it.p];
+  const s = K * it.s, a = -it.rot * Math.PI / 180, dx = x - it.x, dy = y - it.y;
+  let lx = (dx * Math.cos(a) - dy * Math.sin(a)) / s, ly = (dx * Math.sin(a) + dy * Math.cos(a)) / s;
+  if (it.flip) lx = -lx;
+  const u = Math.round(lx + P.ax), v = Math.round(ly + P.ay), r = 10;
+  if (!A) return u >= 0 && v >= 0 && u < P.w && v < P.h;
+  for (let j = -r; j <= r; j += 5) for (let i = -r; i <= r; i += 5) { const uu = u + i, vv = v + j; if (uu >= 0 && vv >= 0 && uu < A.w && vv < A.h && A.a[vv * A.w + uu] > 60) return true; }
+  return false;
+}
+
+// ---------- render ----------
+const cv = $("cv"), ctx = cv.getContext("2d");
+function render(g, preview) {
+  drawBg(g);
+  for (const it of st.items) drawItem(g, it);
+  drawVase(g, st.vase);
+  drawTag(g);
+  if (preview && st.items[sel]) {
+    const c = itemCorners(st.items[sel]);
+    g.save(); g.setLineDash([12, 8]); g.lineWidth = 3; g.strokeStyle = "#c0578f"; g.beginPath(); c.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); g.restore();
+  }
+}
+let raf = 0;
+const draw = () => { if (loaded < names.length) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => render(ctx, true)); };
+
+// ---------- pointer ----------
+const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+let drag = null;
+cv.addEventListener("pointerdown", e => {
+  const [x, y] = toCanvas(e);
+  for (let i = st.items.length - 1; i >= 0; i--) if (hit(st.items[i], x, y)) {
+    sel = i; drag = {i, x, y, ix: st.items[i].x, iy: st.items[i].y, moved: false}; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; syncSel(); draw(); return;
+  }
+  sel = -1; syncSel(); draw();
+});
+cv.addEventListener("pointermove", e => {
+  if (!drag) return; const [x, y] = toCanvas(e), dx = x - drag.x, dy = y - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+  if (!drag.moved) pushUndo(); drag.moved = true;
+  const it = st.items[drag.i]; it.x = Math.round(clamp(drag.ix + dx, 0, W)); it.y = Math.round(clamp(drag.iy + dy, 0, H)); draw();
+});
+const endDrag = () => { if (drag && drag.moved) persist(); drag = null; cv.style.cursor = "grab"; };
+cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+
+// ---------- controls ----------
+function pushUndo() { undo.push(JSON.stringify(st.items)); if (undo.length > 60) undo.shift(); $("undo").disabled = false; }
+function after() { persist(); syncSel(); draw(); }
+function buildButtons() {
+  $("flowers").innerHTML = PICK.map(p => `<button class="fl" data-p="${p}" aria-label="Add ${PIECES[p].name}"><canvas width="120" height="140"></canvas>${PIECES[p].name}</button>`).join("");
+  for (const b of $("flowers").children) {
+    const p = b.dataset.p, P = PIECES[p], g = b.querySelector("canvas").getContext("2d"), s = Math.min(110 / P.w, 130 / P.h);
+    g.drawImage(IMG[p], 60 - P.w * s / 2, 70 - P.h * s / 2, P.w * s, P.h * s);
+    b.addEventListener("click", () => addPiece(p));
+  }
+  $("vases").innerHTML = Object.entries(VASES).map(([k, n]) => `<button class="vs" data-k="${k}" aria-label="${n}"><canvas width="100" height="112"></canvas></button>`).join("");
+  for (const b of $("vases").children) {
+    const k = b.dataset.k, g = b.querySelector("canvas").getContext("2d"), s = .21;
+    g.save(); g.translate(50 - VX * s, 106 - VB * s); g.scale(s, s); drawVase(g, k); g.restore();
+    b.addEventListener("click", () => { st.vase = k; persist(); sync(); draw(); });
+  }
+  sync();
+}
+function addPiece(p) {
+  pushUndo(); const P = PIECES[p], R = Math.random;
+  const it = P.stem ? {p, x: Math.round(VX - 40 + R() * 80), y: VTOP[st.vase] + 120, rot: Math.round((R() - .5) * 50), s: 1, flip: R() < .5 && p !== "lily", color: null}
+                    : {p, x: Math.round(380 + R() * 440), y: Math.round(380 + R() * 420), rot: Math.round((R() - .5) * 60), s: 1, flip: false, color: null};
+  st.items.push(it); sel = st.items.length - 1; after();
+}
+function syncSel() {
+  const it = st.items[sel]; $("selBox").hidden = !it;
+  $("undo").disabled = !undo.length; $("clear").disabled = !st.items.length;
+  if (!it) return;
+  $("selName").textContent = PIECES[it.p].name;
+  const cs = colorSet(it.p);
+  $("colors").innerHTML = cs.map(([n, c]) => `<button class="sw" data-c="${c || ""}" title="${n}" aria-label="${n}" style="background:${c || PIECES[it.p].base}"></button>`).join("");
+  for (const b of $("colors").children) b.setAttribute("aria-pressed", (b.dataset.c || null) === (it.color || null));
+  $("size").value = Math.round(it.s * 100); $("sizeOut").textContent = Math.round(it.s * 100) + "%";
+  $("rot").value = it.rot; $("rotOut").textContent = it.rot + "°";
+}
+$("colors").addEventListener("click", e => { const b = e.target.closest(".sw"), it = st.items[sel]; if (!b || !it) return; pushUndo(); it.color = b.dataset.c || null; after(); });
+let sliding = false;
+for (const id of ["size", "rot"]) {
+  $(id).addEventListener("pointerdown", () => { if (!sliding) { pushUndo(); sliding = true; } });
+  $(id).addEventListener("change", () => { sliding = false; persist(); });
+}
+$("size").addEventListener("input", e => { const it = st.items[sel]; if (!it) return; it.s = +e.target.value / 100; $("sizeOut").textContent = e.target.value + "%"; draw(); });
+$("rot").addEventListener("input", e => { const it = st.items[sel]; if (!it) return; it.rot = +e.target.value; $("rotOut").textContent = it.rot + "°"; draw(); });
+$("flip").addEventListener("click", () => { const it = st.items[sel]; if (!it) return; pushUndo(); it.flip = !it.flip; after(); });
+$("fwd").addEventListener("click", () => { if (sel < 0 || sel >= st.items.length - 1) return; pushUndo(); const [it] = st.items.splice(sel, 1); st.items.splice(sel + 1, 0, it); sel++; after(); });
+$("back").addEventListener("click", () => { if (sel <= 0) return; pushUndo(); const [it] = st.items.splice(sel, 1); st.items.splice(sel - 1, 0, it); sel--; after(); });
+$("dup").addEventListener("click", () => { const it = st.items[sel]; if (!it) return; pushUndo(); const c = {...it, x: it.x + 40, rot: clamp(it.rot + 8, -90, 90)}; st.items.push(c); sel = st.items.length - 1; after(); });
+$("del").addEventListener("click", () => { if (sel < 0) return; pushUndo(); st.items.splice(sel, 1); sel = -1; after(); });
+addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && sel >= 0 && document.activeElement === document.body) { pushUndo(); st.items.splice(sel, 1); sel = -1; after(); } });
+$("undo").addEventListener("click", () => { if (!undo.length) return; st.items = JSON.parse(undo.pop()); sel = -1; after(); });
+$("clear").addEventListener("click", () => { if (!st.items.length) return; pushUndo(); st.items = []; sel = -1; after(); });
+$("reset").addEventListener("click", () => { pushUndo(); st.items = structuredClone(DEFAULT_ITEMS); sel = -1; after(); });
+
+$("bgs").innerHTML = Object.entries(BGS).map(([k, p]) => `<button class="paper" data-k="${k}" style="background-color:${p.c};background-image:url(${p.file ? `papers/thumb-${k}.jpg` : (() => { const c = mk(150, 200); c.getContext("2d").drawImage(stripeCanvas(), 0, 0, 150, 200); return c.toDataURL("image/jpeg", .8); })()});color:${p.dark ? "#fbf5e8" : "#1f2c43"}">${p.name}</button>`).join("");
+$("bgs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.bg = st.bg === b.dataset.k ? null : b.dataset.k; loadBg(st.bg); persist(); sync(); draw(); });
+$("tag").addEventListener("input", e => { st.tag = e.target.value; persist(); draw(); });
+function sync() {
+  for (const b of $("vases").children) b.setAttribute("aria-pressed", b.dataset.k === st.vase);
+  for (const b of $("bgs").children) b.setAttribute("aria-pressed", b.dataset.k === st.bg);
+  $("tag").value = st.tag; syncSel();
+}
+
+const say = t => { $("msgOut").textContent = t; };
+$("save").addEventListener("click", async () => {
+  const c = mk(W, H); render(c.getContext("2d"), false);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .93));
+  if (!blob) { say("Couldn't make the picture. Please try again."); return; }
+  if (dl) {
+    try { await dl.save({filename: "my-flowers.jpg", data: blob}); say("Saved! Look in your downloads."); return; }
+    catch (e) { if (e && e.code === "declined") { say("Not saved."); return; } if (e && e.code === "rate_limited") { say("One moment, then try again."); return; } }
+  }
+  if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-flowers.jpg"; document.body.appendChild(a); a.click(); a.remove(); say("Saved! Look in your downloads."); return; }
+  $("dlgImg").src = URL.createObjectURL(blob); $("dlg").showModal();
+});
+$("dlgClose").addEventListener("click", () => $("dlg").close());
+
+loadBg(st.bg); setTimeout(() => Object.keys(BGS).forEach(loadBg), 1500);
+document.fonts.load('30px "Special Elite"').then(draw).catch(() => {});
+}
+</script>
+</body>
+</html>

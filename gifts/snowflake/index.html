@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowflake maker</title>
+<meta name="claude:search" content="A paper snowflake maker: fold a sheet into a six or eight point wedge, cut it with your finger and watch it unfold live into a symmetrical snowflake. A garland mode accordion-folds the paper into a chain of swans, people, trees, stars or hearts. Choose the paper color and a scanned paper background, save the result as an image, or download a printable template to cut a real one. Soft blue and cream holiday look, like a gift from an advent calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#567aa0,#1b273b);--panel:light-dark(#fbf5e8,#243149);--ink:light-dark(#1f2c43,#f3ecdf);--muted:light-dark(#5b6580,#b8c0d0);--line:light-dark(#dccfb8,#3a4a66);--pink:#f7cfe8;--cream:#fbf5e8;--field:light-dark(#efe6d5,#1d283c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="layout-tones">
+.panel{gap:14px!important;padding:16px!important}
+.sec{padding:18px 16px;border-radius:20px;margin-top:0!important}
+.sec[data-tone="0"]{background:light-dark(#fbe6ee,rgb(247 168 196/.10))}
+.sec[data-tone="1"]{background:light-dark(#e5eef8,rgb(169 205 238/.10))}
+.sec[data-tone="2"]{background:light-dark(#f9efcf,rgb(246 220 122/.09))}
+.sec[data-tone="3"]{background:light-dark(#e4f0e3,rgb(166 227 196/.09))}
+.sec[data-tone="4"]{background:light-dark(#ece6f7,rgb(205 184 245/.10))}
+.saves{padding:4px 2px}
+@media(min-width:900px){main{align-items:start}.stage{position:sticky!important;top:16px}}
+@media(min-width:960px){#ed{max-height:calc(100vh - 250px);width:auto!important;height:auto!important;max-width:100%;margin:0 auto}#pv{max-height:calc(100vh - 170px);width:auto!important;height:auto!important;max-width:100%;margin:0 auto}}
+</style>
+<script>addEventListener("DOMContentLoaded",()=>{let i=0;document.querySelectorAll(".panel h2").forEach(h=>{const d=h.parentElement;if(d.classList.contains("panel"))return;d.classList.add("sec");d.dataset.tone=i++%5;});});</script>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:36px 20px 20px;color:var(--cream)}
+header p{margin:0}
+.door{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;opacity:.9}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--cream);font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.home:hover{text-decoration-thickness:2px}
+header h1{font-size:clamp(36px,6vw,52px);margin:6px 0 10px}
+.lede{max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header>
+  <a class="home" href="../../">← Back to the village</a>
+  <h1>Cut your own snowflake</h1>
+  <p class="lede">Your paper is already folded. Draw on it to snip pieces away, and watch it unfold into a snowflake. Save it, or print the template and cut a real one.</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 20px 48px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.stage{position:sticky;top:16px}}
+.stage{background:var(--panel);border-radius:28px;padding:20px;display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}
+.stage.garland{grid-template-columns:minmax(0,1fr)}
+.stage.garland .ed{max-width:340px;justify-self:center;width:100%}
+@media(max-width:620px){.stage{grid-template-columns:minmax(0,1fr)}.ed{max-width:340px;justify-self:center;width:100%}}
+.cap{font-size:14px;font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.cap span{font-weight:400;color:var(--muted)}
+#ed{display:block;width:100%;height:auto;border-radius:16px;touch-action:none;cursor:crosshair;background:#dfe6ee}
+#pv{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+#msgOut{grid-column:1/-1;min-height:1.4em;font-weight:500;text-align:center;margin:0}
+#sampleNote{font-size:13px;color:var(--muted);margin:8px 0 0}
+.edBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.edBtns .btn{width:100%;min-height:52px;font-size:16px;padding:10px 8px}
+.btn.dark{background:#1f2c43;color:#fbf5e8;border-color:#1f2c43}
+.btn:disabled{opacity:.4;cursor:default}
+</style>
+<main>
+  <section class="stage" id="stage" aria-label="Snowflake workspace">
+    <div class="ed">
+      <p class="cap">Folded paper <span id="edHint">draw on it to cut</span></p>
+      <canvas id="ed" width="600" height="900" role="img" aria-label="Folded paper. Draw on it to cut."></canvas>
+      <div class="edBtns">
+        <button class="btn big" id="undo">Undo</button>
+        <button class="btn dark big" id="clear">Clear all</button>
+      </div>
+      <p id="sampleNote">These are sample cuts. Press Clear to start with fresh paper.</p>
+    </div>
+    <div>
+      <p class="cap">Unfolded <span id="pvHint">updates as you cut</span></p>
+      <canvas id="pv" width="1000" height="1000" role="img" aria-label="Your unfolded snowflake"></canvas>
+    </div>
+    <p id="msgOut" aria-live="polite"></p>
+  </section>
+
+<style>
+.panel{background:var(--panel);border-radius:28px;padding:22px;display:grid;gap:26px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--pink);color:#1f2c43;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{display:block;font-size:15px;font-weight:500;margin:16px 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--pink);color:#1f2c43}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{min-height:46px;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--field);cursor:pointer;font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--pink);color:#1f2c43}
+.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.shp{border-radius:12px;border:2px solid var(--line);background:var(--field);cursor:pointer;padding:4px;display:grid;place-items:center;min-height:52px}
+.shp[aria-pressed=true]{border-color:var(--ink);background:var(--pink)}
+.shp canvas{width:34px;height:34px}
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.paper{min-height:58px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:flex-end;padding:5px 7px;background-size:cover;background-position:center;text-shadow:0 1px 2px rgb(0 0 0/.25)}
+.paper[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.swatches{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+input[type=color]{width:40px;height:40px;border:2px dashed var(--line);border-radius:50%;padding:0;background:none;cursor:pointer}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px;font-weight:500}
+label.sl output{color:var(--muted);font-weight:400}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:#c0578f;margin:0}
+.save{width:100%;font-size:17px}
+[hidden]{display:none!important}
+</style>
+  <aside class="panel" aria-label="Controls">
+    <div>
+      <h2>Fold</h2>
+      <div class="seg" id="mode"><button data-v="flake">Snowflake</button><button data-v="garland">Garland</button></div>
+      <div id="flakeOpts">
+        <p class="lbl">Points</p>
+        <div class="seg" id="points"><button data-v="6">6 points</button><button data-v="8">8 points</button></div>
+        <p class="lbl">Outer edge</p>
+        <div class="chips" id="edges"></div>
+        <p class="hint">Tap the chosen edge again to go back to straight.</p>
+      </div>
+      <div id="garlandOpts" hidden>
+        <p class="lbl">Starting shape</p>
+        <div class="chips" id="templates"></div>
+        <p class="hint">Parts that touch both side folds keep the chain joined. Tap the chosen shape again to go back to plain paper.</p>
+      </div>
+    </div>
+
+    <div>
+      <h2>Colors</h2>
+      <p class="lbl" style="margin-top:0">Paper color</p>
+      <div class="swatches" id="paperColors"></div>
+      <p class="lbl">Background</p>
+      <div class="papers" id="bgs"></div>
+      <p class="hint">Tap the chosen background again to clear it.</p>
+    </div>
+
+    <div class="row">
+      <button class="btn save" id="save">Save my snowflake ↓</button>
+      <button class="btn ghost save" id="tpl">Printable template ↓</button>
+    </div>
+  </aside>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:20px;max-width:min(92vw,640px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(15 22 35/.6)}
+dialog img{display:block;max-width:100%;max-height:65vh;margin:0 auto 12px;border-radius:8px;background:#fff}
+dialog p{margin:0 0 14px}
+</style>
+<dialog id="dlg">
+  <img id="dlgImg" alt="">
+  <p id="dlgText">To keep it, press and hold the picture (phone) or right-click it (computer), then choose Save image.</p>
+  <button class="btn" id="dlgClose">Done</button>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, EPS = 0.014, PW = 0.62, GE = 0.006, PANELS = 6;
+let eps = EPS, ge = GE;
+const EDGES = {straight: "Straight", round: "Round", star: "Star", petal: "Petal"};
+const TEMPLATES = {plain: "Plain", swan: "Swan", person: "Person", tree: "Tree", star: "Star", heart: "Heart"};
+const SHAPES = ["circle", "heart", "star", "diamond", "drop", "triangle", "moon", "leaf", "slit", "snow"];
+const PAPER_COLORS = ["#fbfaf7", "#efe4cf", "#d9dbe0", "#f4c6dc", "#bcd8f0", "#c23a3a"];
+const BGS = {
+  navy: {name: "Navy", c: "#091c41", file: 1}, blue: {name: "Blue", c: "#4985ba", file: 1}, black: {name: "Black", c: "#1c1c1c", file: 1},
+  gray: {name: "Gray", c: "#7f7f7f", file: 1}, graph: {name: "Graph", c: "#b7b9b5", file: 1}, collage: {name: "Collage", c: "#beb7b2", file: 1},
+  white: {name: "White", c: "#c8c9c6", file: 1}, cream: {name: "Cream", c: "#c8beb5", file: 1}, stripes: {name: "Stripes", c: "#9b2142"}
+};
+const SAMPLE = {
+  flake: [{t: "s", k: "circle", x: .2, y: -.56, s: .11, r: 0}, {t: "s", k: "heart", x: .1, y: -.8, s: .13, r: 20}, {t: "s", k: "diamond", x: .07, y: -.33, s: .13, r: 0},
+          {t: "s", k: "triangle", x: .26, y: -.44, s: .14, r: 120}, {t: "s", k: "leaf", x: .02, y: -.95, s: .16, r: 0}, {t: "s", k: "slit", x: .21, y: -.82, s: .16, r: 30}],
+  garland: [{t: "s", k: "circle", x: .13, y: .165, s: .025, r: 0}, {t: "s", k: "heart", x: .36, y: .66, s: .07, r: 0}]
+};
+const DEF = {mode: "flake", points: 6, edge: "straight", template: "swan", shape: null, size: 12, rot: 0, color: "#fbfaf7", bg: "navy",
+  cuts: {flake: SAMPLE.flake, garland: SAMPLE.garland}, sample: {flake: true, garland: true}};
+const KEY = "snowflake-v1";
+let st = structuredClone(DEF);
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.cuts) st = {...structuredClone(DEF), ...s}; } catch (e) {}
+if (!EDGES[st.edge]) st.edge = "straight"; if (!TEMPLATES[st.template]) st.template = "plain"; if (st.bg && !BGS[st.bg]) st.bg = null; st.shape = null;
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const undoS = {flake: [], garland: []}, redoS = {flake: [], garland: []};
+
+let dl = null;
+try { if (window.claude && claude.use) claude.use("downloads").then(x => { dl = x; }).catch(() => {}); } catch (e) {}
+
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const pol = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
+
+// ---------- geometry of the folded unit ----------
+function unitBox() {
+  if (st.mode === "flake") { const a = Math.PI / st.points; return {ox: .03, oy: 1.07, w: Math.sin(a + EPS) + .07, h: 1.1}; }
+  return {ox: .012, oy: .012, w: PW + .024, h: 1.024};
+}
+function basePath(g) {
+  g.beginPath();
+  if (st.mode === "flake") {
+    const a = Math.PI / st.points, N = 40;
+    g.moveTo(0, 0);
+    const edgePt = th => {
+      if (st.edge === "round") return pol(1, th);
+      if (st.edge === "petal") return pol(.84 + .16 * Math.cos(Math.PI * th / a), th);
+      if (st.edge === "star") { const t = th / a; return pol(1 - .3 * Math.min(1, Math.max(0, t)) + (t > 1 ? .3 * (t - 1) * 0 : 0), th); }
+      const A = pol(1, 0), B = pol(1, a), t = th / a; return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+    };
+    const p0 = pol(.0001, -eps); g.lineTo(p0[0], p0[1]);
+    for (let i = 0; i <= N; i++) { const th = -eps + (a + 2 * eps) * i / N, p = edgePt(th); g.lineTo(p[0], p[1]); }
+    g.closePath();
+  } else {
+    templatePath(g, st.template);
+  }
+}
+function templatePath(g, t) {
+  const E = ge;
+  if (t === "plain") { g.rect(-E, 0, PW + 2 * E, 1); return; }
+  if (t === "swan") {
+    g.ellipse(.36, .66, .24, .11, 0, 0, TAU);
+    g.moveTo(.24, .62); g.bezierCurveTo(.30, .40, .46, .40, .57, .30); g.bezierCurveTo(.53, .48, .47, .58, .40, .63); g.closePath();
+    g.moveTo(.52, .62); g.lineTo(PW + E, .52); g.lineTo(PW + E, .63); g.lineTo(.56, .71); g.closePath();
+    g.moveTo(.12, .13); g.arc(.13, .17, .065, 0, TAU);
+    g.moveTo(.09, .14); g.lineTo(-E, .165); g.lineTo(-E, .205); g.lineTo(.10, .215); g.closePath();
+    g.rect(-E, .76, PW + 2 * E, .06);
+    return;
+  }
+  if (t === "person") {
+    g.moveTo(.385, .16); g.arc(.31, .16, .075, 0, TAU);
+    g.rect(.29, .22, .04, .06);
+    g.moveTo(.24, .27); g.lineTo(.38, .27); g.lineTo(.50, .82); g.lineTo(.12, .82); g.closePath();
+    const arm = (x1, y1, x2, y2, w) => { const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), nx = -dy / d * w, ny = dx / d * w; g.moveTo(x1 + nx, y1 + ny); g.lineTo(x2 + nx, y2 + ny); g.lineTo(x2 - nx, y2 - ny); g.lineTo(x1 - nx, y1 - ny); g.closePath(); };
+    arm(.26, .32, -E, .43, .028); arm(.36, .32, PW + E, .43, .028);
+    g.rect(.22, .82, .06, .12); g.rect(.34, .82, .06, .12);
+    return;
+  }
+  if (t === "tree") {
+    const tri = (y0, y1, hw) => { g.moveTo(.31, y0); g.lineTo(.31 + hw, y1); g.lineTo(.31 - hw, y1); g.closePath(); };
+    tri(.13, .37, .15); tri(.25, .57, .21); tri(.40, .79, PW / 2 + E);
+    g.rect(.27, .78, .08, .1); g.rect(-E, .86, PW + 2 * E, .06);
+    starPath(g, .31, .1, .065, 5, .45, 0);
+    return;
+  }
+  if (t === "star") {
+    starPath(g, .31, .5, .335, 5, .42, 0);
+    const y = .5 - .335 * Math.sin(Math.PI / 10);
+    g.rect(-E, y - .02, .07, .04); g.rect(PW - .07, y - .02, .07 + E, .04);
+    return;
+  }
+  if (t === "heart") {
+    g.moveTo(.31, .84); g.bezierCurveTo(-.14, .52, -.02, .16, .31, .37); g.bezierCurveTo(.64, .16, .76, .52, .31, .84); g.closePath();
+    g.rect(-E, .40, .1, .06); g.rect(PW - .1, .40, .1 + E, .06);
+  }
+}
+function fillBase(g) {
+  basePath(g); g.fill("nonzero");
+  if (st.mode === "garland" && st.template === "swan") {
+    g.save(); g.strokeStyle = g.fillStyle; g.lineWidth = .078; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(.18, .64); g.bezierCurveTo(.05, .53, .05, .40, .12, .31); g.bezierCurveTo(.17, .24, .19, .20, .14, .16); g.stroke(); g.restore();
+  }
+}
+function starPath(g, x, y, r, k = 5, inner = .45, rot = 0) { g.moveTo(x + r * Math.sin(rot), y - r * Math.cos(rot)); for (let i = 1; i < k * 2; i++) { const rr = i % 2 ? r * inner : r, a = rot + i * Math.PI / k; g.lineTo(x + rr * Math.sin(a), y - rr * Math.cos(a)); } g.closePath(); }
+function shapePath(g, k) {
+  g.beginPath();
+  if (k === "circle") g.arc(0, 0, .5, 0, TAU);
+  else if (k === "heart") { g.moveTo(0, .42); g.bezierCurveTo(-.62, .02, -.42, -.52, 0, -.2); g.bezierCurveTo(.42, -.52, .62, .02, 0, .42); }
+  else if (k === "star") starPath(g, 0, .04, .52, 5, .42, 0);
+  else if (k === "diamond") { g.moveTo(0, -.5); g.lineTo(.32, 0); g.lineTo(0, .5); g.lineTo(-.32, 0); }
+  else if (k === "drop") { g.moveTo(0, -.5); g.bezierCurveTo(.25, -.15, .38, .1, .38, .2); g.bezierCurveTo(.38, .4, .2, .5, 0, .5); g.bezierCurveTo(-.2, .5, -.38, .4, -.38, .2); g.bezierCurveTo(-.38, .1, -.25, -.15, 0, -.5); }
+  else if (k === "triangle") { g.moveTo(0, -.5); g.lineTo(.46, .4); g.lineTo(-.46, .4); }
+  else if (k === "moon") { g.arc(0, 0, .5, -Math.PI / 2, Math.PI / 2, false); g.arc(-.25, 0, .559, Math.atan2(.5, .25), -Math.atan2(.5, .25), true); }
+  else if (k === "leaf") { g.moveTo(0, -.5); g.quadraticCurveTo(.45, 0, 0, .5); g.quadraticCurveTo(-.45, 0, 0, -.5); }
+  else if (k === "slit") { g.moveTo(-.06, -.5); g.lineTo(.06, -.5); g.lineTo(.06, .5); g.lineTo(-.06, .5); }
+  else if (k === "snow") { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a), w = .07; const pts = [[-w, 0], [-w, -.5], [w, -.5], [w, 0]]; pts.forEach(([x, y], j) => { const X = x * c - y * s, Y = x * s + y * c; j ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); } g.moveTo(.16, 0); g.arc(0, 0, .16, 0, TAU); }
+  g.closePath();
+}
+function cutPath(g, c) {
+  if (c.t === "p") { g.beginPath(); c.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); return; }
+  g.save(); g.translate(c.x, c.y); g.rotate(c.r * Math.PI / 180); g.scale(c.s, c.s); shapePath(g, c.k); g.restore();
+}
+
+// ---------- paper texture ----------
+let noise = null;
+function noiseTile() { if (noise) return noise; const c = mk(128, 128), g = c.getContext("2d"), R = rng(3); for (let i = 0; i < 2600; i++) { g.fillStyle = R() < .5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.07)"; g.fillRect(R() * 128 | 0, R() * 128 | 0, 1, 1); } return (noise = c); }
+
+// unit canvas: kept paper of the folded piece at `res` px per unit
+function unitCanvas(res, color, textured = true) {
+  const b = unitBox(), c = mk(b.w * res, b.h * res), g = c.getContext("2d");
+  g.setTransform(res, 0, 0, res, b.ox * res, b.oy * res);
+  g.fillStyle = color; fillBase(g);
+  if (textured) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, c.width, c.height); }
+  g.globalCompositeOperation = "destination-out"; g.setTransform(res, 0, 0, res, b.ox * res, b.oy * res); g.fillStyle = "#000";
+  for (const cut of st.cuts[st.mode]) { cutPath(g, cut); g.fill(); }
+  g.globalCompositeOperation = "source-over";
+  return {c, b};
+}
+
+// ---------- backgrounds ----------
+const imgs = {};
+function loadBg(k) { if (!k || !BGS[k].file || imgs[k]) return; const im = new Image(); imgs[k] = im; im.onload = () => drawPv(); im.onerror = () => { imgs[k] = "failed"; }; im.src = `papers/${k}.jpg`; }
+let stripes = null;
+function stripeCanvas() { if (stripes) return stripes; const c = mk(600, 800), g = c.getContext("2d"); g.fillStyle = "#9b2142"; g.fillRect(0, 0, 600, 800); g.fillStyle = "#b8395f"; for (let x = 0; x < 600; x += 18) g.fillRect(x, 0, 9, 800); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, 600, 800); return (stripes = c); }
+function drawCover(g, im, W, H) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s; g.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); }
+function drawBg(g, W, H) {
+  const k = st.bg;
+  if (!k) { g.fillStyle = "#e9edf1"; g.fillRect(0, 0, W, H); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, W, H); return; }
+  if (k === "stripes") { drawCover(g, stripeCanvas(), W, H); return; }
+  loadBg(k); const im = imgs[k];
+  if (im && im !== "failed" && im.complete && im.naturalWidth) drawCover(g, im, W, H); else { g.fillStyle = BGS[k].c; g.fillRect(0, 0, W, H); }
+}
+
+// ---------- unfolded composition ----------
+function compose(cv, W, H) {
+  eps = EPS; ge = GE;
+  cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  drawBg(g, W, H);
+  const t = mk(W, H), tg = t.getContext("2d");
+  if (st.mode === "flake") {
+    const res = Math.min(W, H) * .44, {c, b} = unitCanvas(res, st.color), n = st.points;
+    tg.translate(W / 2, H / 2);
+    for (let k = 0; k < n; k++) for (const m of [1, -1]) { tg.save(); tg.rotate(k * TAU / n); tg.scale(m, 1); tg.drawImage(c, -b.ox * res, -b.oy * res); tg.restore(); }
+  } else {
+    const res = Math.min(W * .94 / (PANELS * PW), H * .82), {c, b} = unitCanvas(res, st.color), x0 = (W - PANELS * PW * res) / 2, y0 = (H - res) / 2;
+    for (let i = 0; i < PANELS; i++) {
+      const px = x0 + i * PW * res;
+      tg.save(); if (i % 2) { tg.translate(px + PW * res, 0); tg.scale(-1, 1); } else tg.translate(px, 0);
+      tg.drawImage(c, -b.ox * res, y0 - b.oy * res); tg.restore();
+    }
+  }
+  tg.setTransform(1, 0, 0, 1, 0, 0); tg.drawImage(t, 0, 0);
+  g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = Math.min(W, H) * .012; g.shadowOffsetX = Math.min(W, H) * .004; g.shadowOffsetY = Math.min(W, H) * .008; g.drawImage(t, 0, 0); g.restore();
+}
+
+// ---------- editor ----------
+const ed = $("ed"), eg = ed.getContext("2d"), pv = $("pv");
+let view = null, drawing = null;
+function edView() {
+  const b = unitBox(), W = ed.width, H = ed.height, res = Math.min(W * .9 / b.w, H * .92 / b.h);
+  return {res, offX: (W - b.w * res) / 2, offY: (H - b.h * res) / 2, b};
+}
+function drawEd() {
+  eps = 0; ge = 0;
+  const W = ed.width, H = ed.height; view = edView(); const {res, offX, offY, b} = view;
+  eg.setTransform(1, 0, 0, 1, 0, 0); eg.fillStyle = "#dfe6ee"; eg.fillRect(0, 0, W, H);
+  eg.strokeStyle = "rgba(60,90,130,.12)"; eg.lineWidth = 1; eg.beginPath(); for (let x = 0; x < W; x += 30) { eg.moveTo(x, 0); eg.lineTo(x, H); } for (let y = 0; y < H; y += 30) { eg.moveTo(0, y); eg.lineTo(W, y); } eg.stroke();
+  const {c} = unitCanvas(res, st.color);
+  eg.save(); eg.shadowColor = "rgba(0,0,0,.22)"; eg.shadowBlur = 12; eg.shadowOffsetY = 4; eg.drawImage(c, offX, offY); eg.restore();
+  // fold lines
+  eg.setTransform(res, 0, 0, res, offX + b.ox * res, offY + b.oy * res);
+  eg.save(); eg.beginPath(); basePath(eg); eg.clip();
+  eg.setLineDash([.025, .018]); eg.lineWidth = .009; eg.strokeStyle = "rgba(43,108,176,.85)"; eg.beginPath();
+  if (st.mode === "flake") { const a = Math.PI / st.points, p = pol(1.03, a); eg.moveTo(0, 0); eg.lineTo(0, -1.03); eg.moveTo(0, 0); eg.lineTo(p[0], p[1]); }
+  else { eg.moveTo(0, -.01); eg.lineTo(0, 1.01); eg.moveTo(PW, -.01); eg.lineTo(PW, 1.01); }
+  eg.stroke(); eg.setLineDash([]); eg.restore();
+  eg.setTransform(1, 0, 0, 1, 0, 0); eg.fillStyle = "rgba(43,108,176,.95)"; eg.font = "600 17px Inter, sans-serif";
+  if (st.mode === "flake") { eg.save(); eg.translate(offX + b.ox * res - 8, offY + b.oy * res - res * .55); eg.rotate(-Math.PI / 2); eg.textAlign = "center"; eg.fillText("fold", 0, 0); eg.restore(); eg.textAlign = "left"; eg.fillText("center", offX + b.ox * res + 8, offY + b.oy * res - 6); }
+  else { for (const x of [0, PW]) { eg.save(); eg.translate(offX + (b.ox + x) * res + (x ? 18 : -8), offY + (b.oy + .5) * res); eg.rotate(-Math.PI / 2); eg.textAlign = "center"; eg.fillText("fold", 0, 0); eg.restore(); } }
+  if (drawing && drawing.length > 1) {
+    eg.setTransform(res, 0, 0, res, offX + b.ox * res, offY + b.oy * res);
+    eg.lineWidth = .007; eg.strokeStyle = "#c0578f"; eg.setLineDash([.02, .012]); eg.beginPath(); drawing.forEach(([x, y], i) => i ? eg.lineTo(x, y) : eg.moveTo(x, y)); eg.stroke(); eg.setLineDash([]);
+    eg.setTransform(1, 0, 0, 1, 0, 0);
+  }
+}
+let rafP = 0;
+function drawPv() { cancelAnimationFrame(rafP); rafP = requestAnimationFrame(() => { if (st.mode === "flake") compose(pv, 1000, 1000); else compose(pv, 1500, 520); }); }
+const redraw = () => { drawEd(); drawPv(); };
+const toUnit = e => { const r = ed.getBoundingClientRect(), px = (e.clientX - r.left) * ed.width / r.width, py = (e.clientY - r.top) * ed.height / r.height; const {res, offX, offY, b} = view; return [(px - offX) / res - b.ox, (py - offY) / res - b.oy]; };
+function pushCut(c) { undoS[st.mode].push(JSON.stringify(st.cuts[st.mode])); redoS[st.mode] = []; st.cuts[st.mode] = st.cuts[st.mode].concat([c]); st.sample[st.mode] = false; after(); }
+ed.addEventListener("pointerdown", e => {
+  const p = toUnit(e);
+  if (st.shape) { pushCut({t: "s", k: st.shape, x: +p[0].toFixed(4), y: +p[1].toFixed(4), s: st.size / 100, r: st.rot}); return; }
+  drawing = [p]; ed.setPointerCapture(e.pointerId);
+});
+ed.addEventListener("pointermove", e => {
+  if (!drawing) return; const p = toUnit(e), q = drawing[drawing.length - 1];
+  if (Math.hypot(p[0] - q[0], p[1] - q[1]) > .004) { drawing.push(p); drawEd(); }
+});
+ed.addEventListener("pointerup", () => {
+  if (!drawing) return; const pts = drawing; drawing = null;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  if (pts.length >= 3 && Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) > .015) pushCut({t: "p", pts: pts.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)])});
+  else drawEd();
+});
+ed.addEventListener("pointercancel", () => { drawing = null; drawEd(); });
+
+// ---------- controls ----------
+const press = (box, attr, v) => { for (const b of box.children) b.setAttribute("aria-pressed", String(b.dataset[attr]) === String(v)); };
+function after() { persist(); syncBtns(); redraw(); }
+function syncBtns() {
+  $("undo").disabled = !undoS[st.mode].length; $("clear").disabled = !st.cuts[st.mode].length;
+  $("sampleNote").hidden = !st.sample[st.mode] || !st.cuts[st.mode].length;
+}
+$("undo").addEventListener("click", () => { const u = undoS[st.mode]; if (!u.length) return; redoS[st.mode].push(JSON.stringify(st.cuts[st.mode])); st.cuts[st.mode] = JSON.parse(u.pop()); after(); });
+$("clear").addEventListener("click", () => { if (!st.cuts[st.mode].length) return; undoS[st.mode].push(JSON.stringify(st.cuts[st.mode])); redoS[st.mode] = []; st.cuts[st.mode] = []; st.sample[st.mode] = false; after(); });
+
+$("edges").innerHTML = Object.entries(EDGES).map(([k, n]) => `<button class="chip" data-k="${k}">${n}</button>`).join("");
+$("templates").innerHTML = Object.entries(TEMPLATES).map(([k, n]) => `<button class="chip" data-k="${k}">${n}</button>`).join("");
+$("bgs").innerHTML = Object.entries(BGS).map(([k, p]) => `<button class="paper" data-k="${k}" style="background-color:${p.c};background-image:url(${p.file ? `papers/thumb-${k}.jpg` : (() => { const c = mk(150, 200); c.getContext("2d").drawImage(stripeCanvas(), 0, 0, 150, 200); return c.toDataURL("image/jpeg", .8); })()});color:${["graph", "collage", "white", "cream"].includes(k) ? "#1f2c43" : "#fbf5e8"}">${p.name}</button>`).join("");
+
+function swatchRow() {
+  const box = $("paperColors");
+  box.innerHTML = PAPER_COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Paper color ${c}"></button>`).join("") + `<input type="color" id="colorCustom" aria-label="Custom paper color" value="${st.color}">`;
+  for (const b of box.querySelectorAll(".sw")) b.setAttribute("aria-pressed", b.dataset.c === st.color);
+}
+$("paperColors").addEventListener("click", e => { const b = e.target.closest(".sw"); if (!b) return; st.color = b.dataset.c; swatchRow(); after(); });
+$("paperColors").addEventListener("input", e => { if (e.target.id === "colorCustom") { st.color = e.target.value; for (const b of $("paperColors").querySelectorAll(".sw")) b.setAttribute("aria-pressed", false); persist(); redraw(); } });
+
+function sync() {
+  press($("mode"), "v", st.mode); press($("points"), "v", st.points); press($("edges"), "k", st.edge); press($("templates"), "k", st.template);
+  press($("bgs"), "k", st.bg || "");
+  $("flakeOpts").hidden = st.mode !== "flake"; $("garlandOpts").hidden = st.mode !== "garland";
+  $("stage").classList.toggle("garland", st.mode === "garland");
+  $("save").textContent = st.mode === "flake" ? "Save my snowflake ↓" : "Save my garland ↓";
+  ed.width = st.mode === "flake" ? 600 : 560; ed.height = st.mode === "flake" ? 900 : 860;
+  swatchRow(); syncBtns();
+}
+$("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.mode = b.dataset.v; persist(); sync(); redraw(); });
+$("points").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.points = +b.dataset.v; persist(); sync(); redraw(); });
+$("edges").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.edge = st.edge === b.dataset.k ? "straight" : b.dataset.k; persist(); sync(); redraw(); });
+$("templates").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.template = st.template === b.dataset.k ? "plain" : b.dataset.k; persist(); sync(); redraw(); });
+$("bgs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.bg = st.bg === b.dataset.k ? null : b.dataset.k; loadBg(st.bg); persist(); sync(); drawPv(); });
+
+// ---------- save & template ----------
+const say = t => { $("msgOut").textContent = t; };
+async function offer(canvas, filename, type, alt, text) {
+  const blob = await new Promise(r => canvas.toBlob(r, type, .93));
+  if (!blob) { say("Couldn't make the file. Please try again."); return; }
+  if (dl) {
+    try { await dl.save({filename, data: blob}); say("Saved! Look in your downloads."); return; }
+    catch (e) { if (e && e.code === "declined") { say("Not saved."); return; } if (e && e.code === "rate_limited") { say("One moment, then try again."); return; } }
+  }
+  if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); say("Saved! Look in your downloads."); return; }
+  $("dlgImg").src = URL.createObjectURL(blob); $("dlgImg").alt = alt; $("dlgText").textContent = text; $("dlg").showModal();
+}
+$("save").addEventListener("click", () => {
+  const c = mk(1, 1); if (st.mode === "flake") compose(c, 2000, 2000); else compose(c, 3000, 1040);
+  offer(c, st.mode === "flake" ? "my-snowflake.jpg" : "my-garland.jpg", "image/jpeg", "Your paper snowflake", "To keep it, press and hold the picture (phone) or right-click it (computer), then choose Save image.");
+});
+function wrap(g, text, x, y, maxW, lh) { const words = text.split(" "); let line = ""; for (const w of words) { const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; }
+function template() {
+  eps = 0; ge = 0;
+  const W = 2550, H = 3300, c = mk(W, H), g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#1f2c43"; g.font = `600 96px "Cormorant Garamond", Georgia, serif`; g.fillText(st.mode === "flake" ? "Cut your own snowflake" : "Cut your own paper garland", 160, 250);
+  g.font = `italic 500 44px "Cormorant Garamond", Georgia, serif`; g.fillStyle = "#5b6580"; g.fillText("From the village advent calendar", 160, 315);
+  const steps = st.mode === "flake" ? (st.points === 6 ? [
+    "1. Start with a square sheet of paper. Fold it in half corner to corner to make a triangle.",
+    "2. The middle of the long folded edge is the snowflake's center. Fold the triangle into thirds around that point, like a cone.",
+    "3. Fold it in half once more so you have a thin wedge.",
+    "4. Lay this template on top with its center point on the folded corner, and trim the top to match.",
+    "5. Cut away the gray parts, then unfold gently."
+  ] : [
+    "1. Start with a square sheet of paper. Fold it in half corner to corner to make a triangle.",
+    "2. Fold the triangle in half, then in half again, then once more, always keeping the middle of the long edge as the point.",
+    "3. Lay this template on top with its center point on the folded corner, and trim the top to match.",
+    "4. Cut away the gray parts, then unfold gently."
+  ]) : [
+    "1. Cut a long strip of paper as tall as the template below.",
+    "2. Fold it back and forth like an accordion, making each panel as wide as the template.",
+    "3. Lay the template on the top panel with its fold edges on the folds.",
+    "4. Cut away the gray parts. Keep the parts that touch both folds so the chain stays joined, then unfold."
+  ];
+  g.fillStyle = "#1f2c43"; g.font = `40px Inter, sans-serif`; let y = 420; for (const s of steps) y = wrap(g, s, 160, y, 2230, 56) + 10;
+  const b = unitBox(), res = st.mode === "flake" ? 1750 : 1750, dw = b.w * res, dh = b.h * res, x0 = (W - dw) / 2, y0 = Math.max(y + 40, H - 200 - dh);
+  // gray = cut away, white = keep
+  g.save(); g.setTransform(res, 0, 0, res, x0 + b.ox * res, y0 + b.oy * res); g.fillStyle = "#d4d4d4"; fillBase(g); g.restore();
+  g.save(); g.beginPath(); g.setTransform(res, 0, 0, res, x0 + b.ox * res, y0 + b.oy * res); basePath(g); g.setTransform(1, 0, 0, 1, 0, 0); g.clip();
+  g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 3; g.beginPath(); for (let k = -dh; k < dw + dh; k += 28) { g.moveTo(x0 + k, y0); g.lineTo(x0 + k - dh, y0 + dh); } g.stroke(); g.restore();
+  const {c: unit} = unitCanvas(res, "#ffffff", false); g.drawImage(unit, x0, y0);
+  g.save(); g.setTransform(res, 0, 0, res, x0 + b.ox * res, y0 + b.oy * res); g.lineWidth = 4 / res; g.strokeStyle = "#222"; basePath(g); g.stroke();
+  g.beginPath(); basePath(g); g.clip(); g.lineWidth = 3 / res; for (const cut of st.cuts[st.mode]) { cutPath(g, cut); g.stroke(); } g.restore();
+  g.save(); g.setTransform(res, 0, 0, res, x0 + b.ox * res, y0 + b.oy * res); g.beginPath(); basePath(g); g.clip(); g.setLineDash([24 / res, 16 / res]); g.lineWidth = 12 / res; g.strokeStyle = "#2b6cb0"; g.beginPath();
+  if (st.mode === "flake") { const p = pol(1, Math.PI / st.points); g.moveTo(0, 0); g.lineTo(0, -1); g.moveTo(0, 0); g.lineTo(p[0], p[1]); } else { g.moveTo(0, 0); g.lineTo(0, 1); g.moveTo(PW, 0); g.lineTo(PW, 1); }
+  g.stroke(); g.restore();
+  g.fillStyle = "#2b6cb0"; g.font = `600 38px Inter, sans-serif`;
+  if (st.mode === "flake") {
+    g.save(); g.translate(x0 + b.ox * res - 24, y0 + b.oy * res - res * .5); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText("FOLD", 0, 0); g.restore();
+    const a = Math.PI / st.points, p = pol(.5, a); g.save(); g.translate(x0 + (b.ox + p[0]) * res + 60, y0 + (b.oy + p[1]) * res); g.rotate(a - Math.PI / 2); g.textAlign = "center"; g.fillText("FOLD", 0, 0); g.restore();
+    g.fillStyle = "#1f2c43"; g.textAlign = "left"; g.fillText("● center point: line this up with the folded corner", x0 + b.ox * res - 10, y0 + b.oy * res + 60);
+  } else {
+    for (const x of [0, PW]) { g.save(); g.translate(x0 + (b.ox + x) * res + (x ? 50 : -24), y0 + (b.oy + .5) * res); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText("FOLD", 0, 0); g.restore(); }
+  }
+  g.fillStyle = "#5b6580"; g.textAlign = "left"; g.font = `34px Inter, sans-serif`; g.fillText("Print at 100% (actual size). Gray = cut away. White = keep.", 160, H - 110);
+  return c;
+}
+$("tpl").addEventListener("click", () => offer(template(), st.mode === "flake" ? "snowflake-template.png" : "garland-template.png", "image/png", "Printable cutting template",
+  "Press and hold the template (phone) or right-click it (computer) and choose Save image, then print it at 100% size."));
+$("dlgClose").addEventListener("click", () => $("dlg").close());
+
+sync(); loadBg(st.bg); redraw();
+setTimeout(() => Object.keys(BGS).forEach(loadBg), 1500);
+document.fonts.ready.then(() => drawEd());
+}
+</script>
+</body>
+</html>

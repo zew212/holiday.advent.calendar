@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postcard maker</title>
+<meta name="claude:search" content="A two-sided postcard maker. On the front, spell a word in rhinestones, pearls, silver studs or ink on scanned paper, then add uploaded photos with booth filters and doodled frames, hand-drawn flowers, pixel lace, text emoji and sprinkled stars. On the back, write a message, address it and pick a stamp. Save the front, the back, or both. Soft blue and cream holiday look, like a gift from an advent calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=Yellowtail&family=Sacramento&family=Special+Elite&family=Homemade+Apple&family=Noto+Sans&family=Noto+Sans+Math&family=Noto+Sans+Symbols+2&family=Noto+Sans+Telugu&family=Noto+Sans+Bengali&family=Noto+Sans+Kannada&family=Noto+Sans+Lao&family=Noto+Sans+Arabic&family=Noto+Sans+Hebrew&family=Noto+Sans+Egyptian+Hieroglyphs&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#567aa0,#1b273b);--panel:light-dark(#fbf5e8,#243149);--ink:light-dark(#1f2c43,#f3ecdf);--muted:light-dark(#5b6580,#b8c0d0);--line:light-dark(#dccfb8,#3a4a66);--pink:#f7cfe8;--cream:#fbf5e8;--field:light-dark(#efe6d5,#1d283c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="layout-tones">
+.panel{gap:14px!important;padding:16px!important}
+.sec{padding:18px 16px;border-radius:20px;margin-top:0!important}
+.sec[data-tone="0"]{background:light-dark(#fbe6ee,rgb(247 168 196/.10))}
+.sec[data-tone="1"]{background:light-dark(#e5eef8,rgb(169 205 238/.10))}
+.sec[data-tone="2"]{background:light-dark(#f9efcf,rgb(246 220 122/.09))}
+.sec[data-tone="3"]{background:light-dark(#e4f0e3,rgb(166 227 196/.09))}
+.sec[data-tone="4"]{background:light-dark(#ece6f7,rgb(205 184 245/.10))}
+.saves{padding:4px 2px}
+@media(min-width:900px){main{align-items:start}.stage{position:sticky!important;top:16px}}
+#frontPanel,#backPanel{display:grid;gap:14px}
+@media(min-width:960px){canvas.card{max-height:calc((100vh - 220px) / 2);width:auto!important;height:auto!important;max-width:100%;margin:0 auto}.stage .side{justify-items:center}.stage .side .cap,.stage .stageBtns{width:100%;max-width:calc((100vh - 220px) / 2 * 1.5)}.stage .side[style]{margin-top:4px!important}}
+</style>
+<script>addEventListener("DOMContentLoaded",()=>{let i=0;document.querySelectorAll(".panel h2").forEach(h=>{const d=h.parentElement;if(d.classList.contains("panel"))return;d.classList.add("sec");d.dataset.tone=i++%5;});});</script>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:36px 20px 20px;color:var(--cream)}
+header p{margin:0}
+.door{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;opacity:.9}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--cream);font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.home:hover{text-decoration-thickness:2px}
+header h1{font-size:clamp(36px,6vw,52px);margin:6px 0 10px}
+.lede{max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header>
+  <a class="home" href="../../">← Back to the village</a>
+  <h1>Make a postcard</h1>
+  <p class="lede">Spell a word in pearls, rhinestones or ink on the front and dress it up with your photos, gems and stars. Then turn it over, write a message and pick a stamp.</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 20px 48px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
+.stage{background:var(--panel);border-radius:28px;padding:20px;display:grid;gap:10px}
+.side{display:grid;gap:8px}
+.cap{font-size:14px;font-weight:600;margin:0;display:flex;justify-content:space-between;gap:8px}
+.cap span{font-weight:400;color:var(--muted)}
+canvas.card{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0/.18);touch-action:none}
+#front{cursor:grab}
+#back{cursor:pointer}
+.stageBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stageBtns .btn{width:100%;min-height:50px;font-size:15px;padding:8px}
+#msgOut{min-height:1.4em;font-weight:500;text-align:center;margin:0}
+</style>
+<main>
+  <section class="stage" aria-label="Your postcard">
+    <div class="side">
+      <p class="cap">Front <span>drag anything to move it, tap it to change it</span></p>
+      <canvas class="card" id="front" width="1800" height="1200" role="img" aria-label="Front of your postcard"></canvas>
+      <div class="stageBtns"><button class="btn" id="undo">Undo</button><button class="btn dark" id="clearDeco">Clear stickers</button><button class="btn ghost" id="shuffle">Shuffle lettering</button></div>
+    </div>
+    <div class="side" style="margin-top:14px">
+      <p class="cap">Back <span>tap it to write</span></p>
+      <canvas class="card" id="back" width="1800" height="1200" role="img" aria-label="Back of your postcard"></canvas>
+    </div>
+    <p id="msgOut" aria-live="polite"></p>
+  </section>
+
+<style>
+.panel{background:var(--panel);border-radius:28px;padding:22px;display:grid;gap:24px;align-content:start}
+.panel h2{font-size:24px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--pink);color:#1f2c43;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.dark{background:#1f2c43;color:#fbf5e8;border-color:#1f2c43}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.tabs{display:flex;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px;position:sticky;top:8px;background:var(--panel);z-index:2}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:15px;font-weight:600}
+.tabs button[aria-pressed=true]{background:#1f2c43;color:#fbf5e8}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--pink);color:#1f2c43}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chips.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chip{min-height:46px;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--field);cursor:pointer;font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--pink);color:#1f2c43}
+.chip .face{display:block;font-size:28px;line-height:1.1}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{border-radius:12px;border:2px solid var(--line);background:#fbfaf6;cursor:pointer;padding:4px;display:grid;place-items:center;min-height:58px}
+.tile canvas{width:100%;height:auto;max-width:84px}
+.gems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gem{height:64px;border-radius:12px;border:2px solid var(--line);background:#fbfaf6;cursor:pointer;padding:8px;display:block}
+.gem img{width:100%;height:100%;object-fit:contain;display:block}
+.gem:hover{border-color:var(--ink)}
+.starSeg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:58px;font-size:13px}
+.starSeg .duo{display:flex}.starSeg .duo svg{width:16px;height:16px}
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.paper{min-height:52px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-size:12px;font-weight:600;display:flex;align-items:flex-end;padding:5px 7px;background-size:cover;background-position:center;text-shadow:0 1px 2px rgb(0 0 0/.25)}
+.paper[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.swatches{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+input[type=color]{width:38px;height:38px;border:2px dashed var(--line);border-radius:50%;padding:0;background:none;cursor:pointer}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px;font-weight:500}
+label.sl output{color:var(--muted);font-weight:400}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:#c0578f;margin:0}
+input[type=text],textarea{width:100%;font-size:16px;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--field);resize:vertical}
+.sel{border:2px dashed var(--line);border-radius:16px;padding:14px}
+.saves{display:grid;gap:8px}
+[hidden]{display:none!important}
+</style>
+  <aside class="panel" aria-label="Controls">
+    <div class="tabs" id="tabs"><button data-v="front">Front</button><button data-v="back">Back</button></div>
+
+    <div id="frontPanel">
+      <div>
+        <h2>Words</h2>
+        <textarea id="words" rows="2" maxlength="40"></textarea>
+        <p class="lbl">Lettering</p>
+        <div class="chips three" id="fonts"></div>
+        <p class="lbl">Made of</p>
+        <div class="chips" id="styles"></div>
+        <p class="lbl" id="colorLbl">Colors</p>
+        <div class="swatches" id="jcolors"></div>
+        <label class="sl" style="margin-top:10px">Lettering size <output id="wsizeOut"></output><input id="wsize" type="range" min="50" max="140" step="5"></label>
+        <label class="sl"><span id="jsizeLbl">Pearl size</span> <output id="jsizeOut"></output><input id="jsize" type="range" min="60" max="160" step="5"></label>
+      </div>
+
+      <div style="margin-top:24px">
+        <h2>Paper</h2>
+        <div class="papers" id="papers"></div>
+        <p class="hint">Tap the chosen paper again to clear it.</p>
+      </div>
+
+      <div>
+        <h2>Photos</h2>
+        <button class="btn" id="addPhoto" style="width:100%">Upload a photo</button>
+        <input id="fileIn" type="file" accept="image/*" hidden>
+        <p class="hint">Photos stay on your device. Tap a photo on the card to change its look, edge and doodle.</p>
+      </div>
+
+      <div>
+        <h2>Stickers</h2>
+        <p class="lbl" style="margin-top:0">Gems</p>
+        <div class="gems" id="tGems"></div>
+        <p class="lbl">Text emojis</p>
+        <div class="tiles three" id="tText"></div>
+        <p class="lbl">Sprinkle stars</p>
+        <div class="seg starSeg" id="starStyle">
+          <button data-v="gold"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.7 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z" fill="url(#sg)" stroke="none" stroke-width="0" stroke-linejoin="round"/></svg><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a1"/><stop offset=".5" stop-color="#d9a530"/><stop offset="1" stop-color="#a8741c"/></linearGradient><linearGradient id="ss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b9bcc4"/><stop offset="1" stop-color="#8c9099"/></linearGradient></defs></svg>Gold</button>
+          <button data-v="pastel"><span class="duo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.7 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z" fill="#f7a8c4" stroke="none" stroke-width="0" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.7 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z" fill="#a9d6f5" stroke="none" stroke-width="0" stroke-linejoin="round"/></svg></span>Pastel</button>
+          <button data-v="silver"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.7 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z" fill="url(#ss)" stroke="none" stroke-width="0" stroke-linejoin="round"/></svg>Silver</button>
+          <button data-v="doodle"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.7 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z" fill="none" stroke="#c79a1e" stroke-width="2" stroke-linejoin="round"/></svg>Doodle</button>
+        </div>
+        <button class="btn ghost" id="sprinkle" style="margin-top:8px;width:100%">Sprinkle stars</button>
+      </div>
+
+      <div class="sel" id="selBox" hidden>
+        <p style="margin:0 0 6px;font-weight:600" id="selName">Photo</p>
+        <div id="photoOpts">
+          <p class="lbl" style="margin-top:4px">Look</p>
+          <div class="chips" id="looks"></div>
+          <p class="lbl">Photo edge</p>
+          <div class="swatches" id="edges"></div>
+          <p class="lbl">Doodle</p>
+          <div class="chips" id="doodles"></div>
+          <div class="swatches" id="doodleColors" style="margin-top:8px"></div>
+        </div>
+        <div id="colorOpts"><p class="lbl">Color</p><div class="swatches" id="icolors"></div></div>
+        <label class="sl" style="margin-top:10px">Size <output id="sizeOut"></output><input id="size" type="range" min="20" max="250" step="5"></label>
+        <label class="sl">Turn <output id="rotOut"></output><input id="rot" type="range" min="-180" max="180" step="1"></label>
+        <div class="row" style="margin-top:6px"><button class="btn ghost" id="fwd">Bring forward</button><button class="btn ghost" id="bck">Send back</button><button class="btn dark" id="del">Remove</button></div>
+      </div>
+    </div>
+
+    <div id="backPanel" hidden>
+      <div>
+        <h2>Message</h2>
+        <textarea id="msg" rows="5" maxlength="400"></textarea>
+        <p class="lbl">Writing</p>
+        <div class="seg" id="hand"><button data-v="type">Typewriter</button><button data-v="hand">Handwritten</button></div>
+        <p class="lbl">Signed</p>
+        <input id="from" type="text" maxlength="40">
+      </div>
+      <div style="margin-top:24px">
+        <h2>Address</h2>
+        <input id="to" type="text" maxlength="40" placeholder="Name">
+        <input id="addr1" type="text" maxlength="48" placeholder="Street" style="margin-top:8px">
+        <input id="addr2" type="text" maxlength="48" placeholder="City" style="margin-top:8px">
+      </div>
+      <div style="margin-top:24px">
+        <h2>Stamp</h2>
+        <div class="tiles" id="stamps"></div>
+        <p class="hint">Tap the chosen stamp again to leave a blank stamp box.</p>
+      </div>
+      <div style="margin-top:24px">
+        <h2>Card</h2>
+        <div class="papers" id="backPapers"></div>
+      </div>
+    </div>
+
+    <div class="saves">
+      <button class="btn" id="saveFront">Save the front ↓</button>
+      <button class="btn ghost" id="saveBack">Save the back ↓</button>
+      <button class="btn ghost" id="saveBoth">Save both sides ↓</button>
+    </div>
+  </aside>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:20px;max-width:min(92vw,720px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(15 22 35/.6)}
+dialog img{display:block;max-width:100%;max-height:65vh;margin:0 auto 12px;border-radius:8px}
+dialog p{margin:0 0 14px}
+</style>
+<dialog id="dlg">
+  <img id="dlgImg" alt="Your postcard">
+  <p>To keep it, press and hold the picture (phone) or right-click it (computer), then choose Save image.</p>
+  <button class="btn" id="dlgClose">Done</button>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = 1800, H = 1200, TAU = Math.PI * 2;
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hex2 = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mix = (c, f) => c.map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f));
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+// ---------- data ----------
+const FONTS = {pinyon: {name: "Flourish", fam: "Pinyon Script", thick: .016}, yellow: {name: "Bold script", fam: "Yellowtail", thick: .008}, sacra: {name: "Handwritten", fam: "Sacramento", thick: .02}};
+const STYLES = {rhine: "Rhinestones", pearl: "Pearls", stud: "Silver studs", ink: "Ink"};
+const PALETTES = {pastel: ["#f7a8c4","#a9d6f5","#cdb8f5","#fbe38a","#a6e3c4","#f8c8a0","#f4f4f8"], candy: ["#ff5f8f","#ffb238","#3ec7a0","#5aa7ff","#b36bff","#ff8fd1"], icy: ["#ffffff","#dfe9f5","#bcd6f0","#e8e4f7","#cfe3e8"]};
+const JCOLORS = {pearl: ["#f6f1e7","#f6dfe4","#e8d2a6","#3a3a40"], stud: ["#c8ccd2","#d9b45a","#d8a092","#4a4d55"], ink: ["#1f2c43","#111114","#b3232b","#2f6b3a","#c9a23a","#ffffff"]};
+const PAPERS = {
+  blue: {name: "Blue", c: "#4985ba", dark: 1, file: 1}, navy: {name: "Navy", c: "#091c41", dark: 1, file: 1}, black: {name: "Black", c: "#1c1c1c", dark: 1, file: 1},
+  graph: {name: "Graph", c: "#b7b9b5", file: 1}, collage: {name: "Collage", c: "#beb7b2", file: 1}, white: {name: "White", c: "#c8c9c6", file: 1},
+  cream: {name: "Cream", c: "#c8beb5", file: 1}, gray: {name: "Gray", c: "#7f7f7f", dark: 1, file: 1}, stripes: {name: "Stripes", c: "#9b2142", dark: 1}
+};
+const BACKS = {card: {name: "Card", c: "#f3eee3"}, white: {name: "White", c: "#c8c9c6", file: 1}, cream: {name: "Cream", c: "#c8beb5", file: 1}, graph: {name: "Graph", c: "#b7b9b5", file: 1}};
+const GEMS = Array.from({length: 32}, (_, i) => `gems/g${String(i).padStart(2, "0")}.png`);
+const FLOWERS = {lily: [858, 1606], bigAster: [694, 1602], smallAster: [336, 1058], yellow1: [268, 282], yellow2: [328, 326], sprigTall: [232, 1634], sprigCurve: [712, 1018]};
+const TEXTS = ["₊✩‧₊˚౨ৎ˚₊✩‧₊", "಄.", "⋆ ۶ৎ ˖", "˚˖𓍢ִ໋❀", ". * ❀˖ . ⋆.˚໑", "₊✩‧₊˚౨ৎ˚₊✩‧₊ ಄. ⋆ ۶ৎ ˖ ˚˖𓍢ִ໋❀₊✩‧₊ . * ❀˖ . ⋆.˚໑"];
+const EMOJI_FONT = `"Noto Sans", "Noto Sans Math", "Noto Sans Symbols 2", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Kannada", "Noto Sans Lao", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Egyptian Hieroglyphs", sans-serif`;
+const BRAILLE = {
+  swirl: ["⠀⠀⠀⡎⢉⠀⠀⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⢈⣁⠆⡀⠀⠀⠀⠀⣄⠀⠀","⠀⠀⠀⢳⢹⠁⠀⠱⡀⠀⠀⢈⠆⠀","⠀⠀⠀⠠⢾⣆⠀⠞⠁⠀⣠⠮⡤⡀","⠀⠀⠀⠀⠐⠹⢦⡀⠀⠰⠁⡀⢰⡁","⠀⠀⠀⢔⠞⠛⠶⣟⣦⣀⠀⠀⠛⠀","⠀⠀⠀⠌⣤⡴⠀⠀⠀⠉⠳⡰⡡⠄","⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⡀⠹⡄⠀","⠀⠀⠀⠀⠀⠀⠀⠀⡇⢄⠙⢀⢷⢁","⠀⠀⠀⠀⣀⣄⡀⠀⠑⠀⠀⠊⣸⢰","⠀⠀⠀⡔⠁⠠⠗⠀⠀⠀⠀⠀⡭⠄","⠀⠀⠀⢣⠀⠀⠲⣄⣀⣀⢤⡾⠁⠀","⠀⠀⠀⠀⠑⠢⠀⠀⢠⣴⣟⠍⠀⠀","⠐⠄⠄⠤⢐⡢⣀⡼⡾⠋⠀⠀⠀⠀","⠀⠀⢀⠔⣡⣞⠏⠀⠀⠀⠀⠀⠀⠀","⠀⠔⢡⠞⠁⡎⠀⠔⠒⡄⠀⠀⠀⠀","⡎⢰⠃⠀⠀⡗⠄⠁⣀⠆⠀⠀⠀⠀","⠀⠁⢀⠃⠀⠣⡀⠀⠀⠀⠀⣥⠀⠱","⠀⠀⡂⢧⡀⠐⢌⣀⠀⠀⢀⡠⢠⢀","⠀⠀⠂⠀⠁⠀⠀⢐⠩⣏⣋⡸⠗⠊","⠀⠀⠀⠀⠀⠈⠉⡆⢡⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠑⠤⠔⠁⣸⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠥⠃⠀⠀⠀⠀"],
+  star: ["⠀⠀⠀⢸⣦⡀⠀⠀⠀⠀⢀⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⢸⣏⠻⣶⣤⡶⢾⡿⠁⠀⢠⣄⡀⢀⣴⠀⠀⠀⠀⠀⠀⠀⠀⠀⠐⠀⠀⠀","⠀⠀⣀⣼⠷⠀⠀⠁⢀⣿⠃⠀⠀⢀⣿⣿⣿⣇⠀⠀⠀⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀","⠴⣾⣯⣅⣀⠀⠀⠀⠈⢻⣦⡀⠒⠻⠿⣿⡿⠿⠓⠂⠀⠀⢂⡇⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⠉⢻⡇⣤⣾⣿⣷⣿⣿⣤⠀⠀⣿⠁⠀⠀⠀⢀⣴⣿⣿⠀⠀⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠸⣿⡿⠏⠀⢀⠀⠀⠿⣶⣤⣤⣤⣄⣀⣴⣿⡿⢻⣿⡆⠂⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠟⠁⠀⢀⣼⠀⠀⠀⠹⣿⣟⠿⠿⠿⡿⠋⠀⠘⣿⣇⠀⠄⠀⠀⠀⠀","⠀⠀⠀⠀⠀⢳⣶⣶⣿⣿⣇⣀⠀⠀⠙⣿⣆⠀⠀⠀⠀⠀⠀⠛⠿⣿⣦⣤⣀⠀⠀","⠀⠀⠀⠀⠀⠀⣹⣿⣿⣿⣿⠿⠋⠁⠀⣹⣿⠳⠀⠀⠀⠀⠀⠀⢀⣠⣽⣿⡿⠟⠃","⠀⠀⠀⠈⠀⢰⠿⠛⠻⢿⡇⠀⠀⠀⣰⣿⠏⠀⠀⢀⠀⠀⠁⣾⣿⠟⠋⠁⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠋⠀⠀⣰⣿⣿⣾⣿⠿⢿⣷⣀⢀⣿⡇⠁⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⠀⠀⠀⠋⠉⠁⠀⠀⠀⠀⠙⢿⣿⣿⠇⠀⠀⠀⠀⠀⠀","⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢿⠀⠀⠀⠀⠀⠀⠀"]
+};
+const LOOKS = {none: "Original", booth: "Booth B&W", soft: "Soft B&W", sepia: "Sepia", blue: "Blue"};
+const EDGE_COLORS = ["#f7f5f0", "#efe6d2", "#f6dc7a", "#f4c6dc", "#a9cdee", "#1d2230"];
+const INK = ["#ffffff", "#7cc07f", "#f0dc6a", "#f4a7c4", "#a9cdee", "#1d2230"];
+const PASTEL = ["#a9d6f5", "#cdb8f5", "#f7a8c4", "#a6e3c4", "#fbe38a", "#ffffff"];
+const DOODLES = {bow: "Bow frame", crayonBow: "Crayon bow", crayon: "Crayon stars"};
+const STAMPS = {village: "Village", lily: "Lily", star: "Star", snow: "Snowflake"};
+
+const DEF = {
+  tab: "front", words: "Merry Christmas", font: "pinyon", style: "pearl", palette: "pastel", jcolor: {pearl: "#f6f1e7", stud: "#c8ccd2", ink: "#1f2c43"},
+  wsize: 100, jsize: 100, paper: "blue", seed: 1, lastStar: "pastel",
+  items: [{t: "word", x: 0, y: -10, s: 1, rot: 0}, {t: "gem", k: 15, x: 1480, y: 280, s: 1, rot: -10}, {t: "gem", k: 2, x: 330, y: 900, s: .9, rot: 14}, {t: "gem", k: 30, x: 1560, y: 960, s: .9, rot: 8}],
+  msg: "Thinking of you this Christmas. Wish you were here in the village with us!", hand: "type", from: "With love", to: "", addr1: "", addr2: "", stamp: "village", back: "card"
+};
+const KEY = "postcard-v1";
+let st = structuredClone(DEF);
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.items)) st = {...structuredClone(DEF), ...s, jcolor: {...DEF.jcolor, ...(s.jcolor || {})}, items: s.items.filter(i => !["photo", "flower", "lace"].includes(i.t))}; } catch (e) {}
+if (st.style === "yarn") st.style = "ink";
+if (!st.items.some(i => i.t === "word")) st.items.unshift({t: "word", x: 0, y: -10, s: 1, rot: 0});
+const photos = new Map(); let photoId = 1;
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({...st, items: st.items.filter(i => i.t !== "photo")})); } catch (e) {} };
+let undo = [], sel = -1;
+
+let dl = null;
+try { if (window.claude && claude.use) claude.use("downloads").then(x => { dl = x; }).catch(() => {}); } catch (e) {}
+
+// ---------- assets ----------
+const IMG = {}; let pending = 0;
+const loadImg = (key, src) => { pending++; const im = new Image(); im.onload = () => { pending--; draw(); paintTiles(); }; im.onerror = () => { pending--; }; im.src = src; IMG[key] = im; };
+for (const k of Object.keys(FLOWERS)) loadImg(k, `art/${k}.png`);
+loadImg("stampVillage", "art/stamp-village.jpg");
+GEMS.forEach((src, i) => loadImg("gem" + i, src));
+const paperImgs = {};
+function loadPaper(k) { if (!k || paperImgs[k] || !(PAPERS[k] || BACKS[k] || {}).file) return; const im = new Image(); paperImgs[k] = im; im.onload = draw; im.onerror = () => { paperImgs[k] = "failed"; }; im.src = `papers/${k}.jpg`; }
+let noise = null;
+function noiseTile() { if (noise) return noise; const c = mk(160, 160), g = c.getContext("2d"), R = rng(5); for (let i = 0; i < 3200; i++) { g.fillStyle = R() < .5 ? "rgba(0,0,0,.04)" : "rgba(255,255,255,.06)"; g.fillRect(R() * 160 | 0, R() * 160 | 0, 1, 1); } return (noise = c); }
+function drawCover(g, im, w, h) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s; g.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh); }
+function drawPaper(g, key, fallback) {
+  if (!key) { g.fillStyle = fallback; g.fillRect(0, 0, W, H); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, W, H); return; }
+  if (key === "stripes") { g.fillStyle = "#9b2142"; g.fillRect(0, 0, W, H); g.fillStyle = "#b8395f"; for (let x = 0; x < W; x += 54) g.fillRect(x, 0, 27, H); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, W, H); return; }
+  const P = PAPERS[key] || BACKS[key];
+  if (!P.file) { g.fillStyle = P.c; g.fillRect(0, 0, W, H); g.fillStyle = g.createPattern(noiseTile(), "repeat"); g.fillRect(0, 0, W, H); return; }
+  loadPaper(key); const im = paperImgs[key];
+  if (im && im !== "failed" && im.complete && im.naturalWidth) drawCover(g, im, W, H); else { g.fillStyle = P.c; g.fillRect(0, 0, W, H); }
+}
+const frontDark = () => st.paper ? !!PAPERS[st.paper].dark : false;
+
+// ---------- jewel lettering (centered on the card, then offset) ----------
+const M = .5;
+function analyse(words, fontKey, scale) {
+  const f = FONTS[fontKey], lines = words.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 3);
+  if (!lines.length) return null;
+  const mw = Math.round(W * M), mh = Math.round(H * M), c = mk(mw, mh), g = c.getContext("2d", {willReadFrequently: true});
+  g.font = `100px "${f.fam}", cursive`;
+  const maxW = Math.max(...lines.map(l => g.measureText(l).width)), lh = 1.08;
+  const fit = Math.min(.72 * W / maxW, .42 * H / (lines.length * 100 * lh)) * scale;
+  const fontPx = clamp(100 * fit, 50, 600), mf = fontPx * M;
+  g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineJoin = "round"; g.font = `${mf}px "${f.fam}", cursive`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = Math.max(1.2, mf * f.thick);
+  const top = mh * .5 - (lines.length - 1) * mf * lh / 2;
+  lines.forEach((l, i) => { g.fillText(l, mw / 2, top + i * mf * lh); g.strokeText(l, mw / 2, top + i * mf * lh); });
+  const px = g.getImageData(0, 0, mw, mh).data, n = mw * mh, img = new Uint8Array(n);
+  let x0 = mw, y0 = mh, x1 = 0, y1 = 0;
+  for (let i = 0; i < n; i++) if (px[i * 4 + 3] > 110) { img[i] = 1; const x = i % mw, y = (i / mw) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return null;
+  x0 = Math.max(1, x0 - 1); y0 = Math.max(1, y0 - 1); x1 = Math.min(mw - 2, x1 + 1); y1 = Math.min(mh - 2, y1 + 1);
+  const dt = new Float32Array(n); for (let i = 0; i < n; i++) dt[i] = img[i] ? 1e9 : 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * mw + x; if (!img[i]) continue; dt[i] = Math.min(dt[i], dt[i - 1] + 3, dt[i - mw] + 3, dt[i - mw - 1] + 4, dt[i - mw + 1] + 4); }
+  for (let y = y1; y >= y0; y--) for (let x = x1; x >= x0; x--) { const i = y * mw + x; if (!img[i]) continue; dt[i] = Math.min(dt[i], dt[i + 1] + 3, dt[i + mw] + 3, dt[i + mw + 1] + 4, dt[i + mw - 1] + 4); }
+  const S = img.slice();
+  for (let changed = true; changed;) { changed = false;
+    for (let step = 0; step < 2; step++) { const del = [];
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * mw + x; if (!S[i]) continue;
+        const p2 = S[i - mw], p3 = S[i - mw + 1], p4 = S[i + 1], p5 = S[i + mw + 1], p6 = S[i + mw], p7 = S[i + mw - 1], p8 = S[i - 1], p9 = S[i - mw - 1];
+        const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9; if (B < 2 || B > 6) continue;
+        const A = (!p2 && p3) + (!p3 && p4) + (!p4 && p5) + (!p5 && p6) + (!p6 && p7) + (!p7 && p8) + (!p8 && p9) + (!p9 && p2); if (A !== 1) continue;
+        if (step === 0 ? (p2 && p4 && p6) || (p4 && p6 && p8) : (p2 && p4 && p8) || (p2 && p6 && p8)) continue; del.push(i); }
+      if (del.length) { changed = true; for (const i of del) S[i] = 0; } } }
+  const N8 = [1, -1, mw, -mw, mw + 1, mw - 1, -mw + 1, -mw - 1], nb = i => N8.map(d => i + d).filter(j => S[j]);
+  const vis = new Uint8Array(n), chains = [], all = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (S[y * mw + x]) all.push(y * mw + x);
+  const walk = s => { const ch = [s]; vis[s] = 1; let cur = s, prev = -1;
+    for (;;) { const ns = nb(cur); let nx = -1; for (const j of ns) if (!vis[j]) { nx = j; break; }
+      if (nx < 0) { const tail = ch.slice(-5); for (const j of ns) if (j !== prev && !tail.includes(j)) { ch.push(j); break; } break; }
+      vis[nx] = 1; ch.push(nx); prev = cur; cur = nx; } return ch; };
+  for (const i of all) if (!vis[i] && nb(i).length === 1) chains.push(walk(i));
+  for (const i of all) if (!vis[i]) chains.push(walk(i));
+  const out = chains.filter(c => c.length >= 5).map(c => { const p = c.map(i => [(i % mw) / M - W / 2, ((i / mw) | 0) / M - H / 2]);
+    return p.map((q, k) => { if (k === 0 || k === p.length - 1) return q; let sx = 0, sy = 0, m = 0; for (let j = Math.max(0, k - 2); j <= Math.min(p.length - 1, k + 2); j++) { sx += p[j][0]; sy += p[j][1]; m++; } return [sx / m, sy / m]; }); });
+  const dtAt = (x, y) => { const X = clamp(Math.round((x + W / 2) * M), 0, mw - 1), Y = clamp(Math.round((y + H / 2) * M), 0, mh - 1); return dt[Y * mw + X] / 3 / M; };
+  return {chains: out, dtAt, fontPx, box: [x0 / M - W / 2, y0 / M - H / 2, x1 / M - W / 2, y1 / M - H / 2]};
+}
+let acache = {key: "", an: null};
+const wordItem = () => st.items.find(i => i.t === "word");
+function getAn() { const w = wordItem(), key = [st.words, st.font, st.wsize].join("|"); if (acache.key !== key) acache = {key, an: analyse(st.words, st.font, st.wsize / 100)}; return acache.an; }
+
+function sparkle(g, x, y, s, a = .9) { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x, y - s); g.quadraticCurveTo(x, y, x + s, y); g.quadraticCurveTo(x, y, x, y + s); g.quadraticCurveTo(x, y, x - s, y); g.quadraticCurveTo(x, y, x, y - s); g.fill(); }
+function shadowDot(g, x, y, r, a = .26) { g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.ellipse(x + r * .16, y + r * .3, r * 1.02, r * .96, 0, 0, 7); g.fill(); }
+function poly(g, x, y, r, k, rot = 0) { g.beginPath(); for (let i = 0; i < k; i++) { const a = rot + i * TAU / k; g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } g.closePath(); }
+function starPath(g, x, y, r, k = 5, inner = .45, rot = 0) { g.beginPath(); for (let i = 0; i < k * 2; i++) { const rr = i % 2 ? r * inner : r, a = rot - Math.PI / 2 + i * Math.PI / k; g.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } g.closePath(); }
+function gem(g, b, R) {
+  const {x, y, r} = b, col = hex2(b.col); shadowDot(g, x, y, r);
+  const rim = g.createRadialGradient(x - r * .3, y - r * .3, r * .2, x, y, r * 1.05); rim.addColorStop(0, "#f7f7fa"); rim.addColorStop(1, "#8d8e98");
+  if (b.star) { starPath(g, x, y, r * 1.25, 5, .45, b.rot); g.fillStyle = rim; g.fill(); starPath(g, x, y, r * 1.05, 5, .45, b.rot); } else { g.fillStyle = rim; g.beginPath(); g.arc(x, y, r * 1.04, 0, 7); g.fill(); poly(g, x, y, r * .9, 8, b.rot); }
+  const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); gr.addColorStop(0, css(mix(col, .7))); gr.addColorStop(.5, css(col)); gr.addColorStop(1, css(mix(col, -.35))); g.fillStyle = gr; g.fill();
+  if (!b.star) { g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = Math.max(.6, r * .07); poly(g, x, y, r * .45, 8, b.rot); g.stroke(); }
+  g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(x - r * .33, y - r * .36, r * .16, 0, 7); g.fill(); if (R() < .12) sparkle(g, x - r * .3, y - r * .35, r * .9);
+}
+function pearl(g, b) {
+  const {x, y, r} = b, col = hex2(b.col), dark = col[0] + col[1] + col[2] < 300; shadowDot(g, x, y, r, .3);
+  const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); gr.addColorStop(0, dark ? css(mix(col, .55)) : "#ffffff"); gr.addColorStop(.55, css(col)); gr.addColorStop(1, css(mix(col, -.3)));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.ellipse(x - r * .32, y - r * .38, r * .22, r * .14, -.6, 0, 7); g.fill();
+}
+function stud(g, b, R) {
+  const {x, y, r} = b, col = hex2(b.col); shadowDot(g, x, y, r, .34);
+  const gr = g.createRadialGradient(x - r * .3, y - r * .35, r * .05, x, y, r); gr.addColorStop(0, css(mix(col, .85))); gr.addColorStop(.45, css(col)); gr.addColorStop(1, css(mix(col, -.5)));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = css(mix(col, -.55), .6); g.lineWidth = Math.max(.6, r * .1); g.stroke();
+  g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.arc(x - r * .3, y - r * .33, r * .18, 0, 7); g.fill(); if (R() < .15) sparkle(g, x - r * .3, y - r * .33, r * 1.1);
+}
+function placeBeads(an, style, R) {
+  const base = an.fontPx * .028 * st.jsize / 100, beads = [], cell = base * 6, grid = new Map();
+  const hits = (x, y, r, k) => { const cx = (x / cell) | 0, cy = (y / cell) | 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of grid.get((cx + i) + "," + (cy + j)) || []) if (Math.hypot(b.x - x, b.y - y) < (b.r + r) * k) return true; return false; };
+  const add = b => { beads.push(b); const k = ((b.x / cell) | 0) + "," + ((b.y / cell) | 0); (grid.get(k) || grid.set(k, []).get(k)).push(b); };
+  const pal = style === "rhine" ? PALETTES[st.palette] : null, col = st.jcolor[style];
+  const rOf = (x, y) => style === "rhine" ? clamp(an.dtAt(x, y) * .95, base * .8, base * 2.3) * (.8 + R() * .45) : style === "pearl" ? base * (.95 + R() * .1) : base * .85;
+  const gap = style === "rhine" ? 1.8 : style === "pearl" ? 2.08 : 3.0, k = style === "rhine" ? .82 : .92;
+  const mkB = (x, y, r, nx, ny) => ({x, y, r, nx, ny, col: pal ? pal[(R() * pal.length) | 0] : col, rot: R() * 6.3, star: style === "rhine" && R() < .06});
+  for (const ch of an.chains) { let carry = 0, step = 0; const put = (x, y, nx, ny) => { const r = rOf(x, y); step = r * gap; if (!hits(x, y, r, k)) add(mkB(x, y, r, nx, ny)); };
+    for (let i = 0; i < ch.length - 1; i++) { const [ax, ay] = ch[i], [bx, by] = ch[i + 1], L = Math.hypot(bx - ax, by - ay); if (!L) continue; const nx = -(by - ay) / L, ny = (bx - ax) / L;
+      if (i === 0) put(ax, ay, nx, ny); let t = 0; while (carry + (L - t) >= step) { t += step - carry; carry = 0; put(ax + (bx - ax) * t / L, ay + (by - ay) * t / L, nx, ny); } carry += L - t; } }
+  if (style === "rhine") for (const b of beads.slice()) { const d = an.dtAt(b.x, b.y); if (d > b.r * 1.5) for (const s of [-1, 1]) { const r2 = b.r * (.55 + R() * .2), x = b.x + b.nx * s * (b.r + r2) * .95, y = b.y + b.ny * s * (b.r + r2) * .95; if (!hits(x, y, r2, .85)) add(mkB(x, y, r2, b.nx, b.ny)); } }
+  beads.sort((a, b) => a.y - b.y); return beads;
+}
+function smoothPath(g, p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); g.lineTo(p[p.length - 1][0], p[p.length - 1][1]); }
+function resample(p, d) { const out = [p[0]]; let carry = 0; for (let i = 0; i < p.length - 1; i++) { const [ax, ay] = p[i], [bx, by] = p[i + 1], L = Math.hypot(bx - ax, by - ay); let t = 0; while (carry + L - t >= d) { t += d - carry; carry = 0; out.push([ax + (bx - ax) * t / L, ay + (by - ay) * t / L]); } carry += L - t; } if (out.length < 2) out.push(p[p.length - 1]); return out; }
+function yarnLine(g, pts, w, colHex, R) {
+  const col = hex2(colHex), p = resample(pts, Math.max(2, w * .5)); if (p.length < 2) return;
+  g.lineCap = "round"; g.lineJoin = "round"; g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = w * .9; g.shadowOffsetX = w * .25; g.shadowOffsetY = w * .4; smoothPath(g, p); g.strokeStyle = css(col); g.lineWidth = w; g.stroke(); g.restore();
+  g.strokeStyle = css(mix(col, -.35), .55); g.lineWidth = Math.max(1, w * .16); g.beginPath();
+  for (let i = 1; i < p.length - 1; i++) { const tx = p[i + 1][0] - p[i - 1][0], ty = p[i + 1][1] - p[i - 1][1], L = Math.hypot(tx, ty) || 1, ux = tx / L, uy = ty / L, nx = -uy, ny = ux; g.moveTo(p[i][0] + nx * w * .42 - ux * w * .22, p[i][1] + ny * w * .42 - uy * w * .22); g.lineTo(p[i][0] - nx * w * .42 + ux * w * .22, p[i][1] - ny * w * .42 + uy * w * .22); }
+  g.stroke(); g.save(); g.translate(-w * .14, -w * .16); smoothPath(g, p); g.strokeStyle = css(mix(col, .45), .35); g.lineWidth = w * .22; g.stroke(); g.restore();
+}
+function inkWord(g, an, R) {
+  const f = FONTS[st.font], lines = st.words.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 3), px = an.fontPx, lh = 1.08;
+  const c = mk(W, H), q = c.getContext("2d"), col = st.jcolor.ink, rgb = hex2(col);
+  q.translate(W / 2, H / 2); q.font = `${px}px "${f.fam}", cursive`; q.textAlign = "center"; q.textBaseline = "middle"; q.lineJoin = "round"; q.lineCap = "round";
+  const top = -(lines.length - 1) * px * lh / 2, weight = Math.max(1, px * (f.thick + .014 * (st.jsize - 60) / 100));
+  const pass = (dx, dy, a, blur) => { q.save(); q.globalAlpha = a; q.shadowColor = css(rgb, .5); q.shadowBlur = blur; q.fillStyle = col; q.strokeStyle = col; q.lineWidth = weight;
+    lines.forEach((l, i) => { q.fillText(l, dx, top + i * px * lh + dy); q.strokeText(l, dx, top + i * px * lh + dy); }); q.restore(); };
+  pass(0, 0, 1, px * .015); pass(px * .004, px * .003, .35, 0);
+  // dry-brush grain and pooled dots
+  q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 9000; i++) { q.fillStyle = `rgba(0,0,0,${.15 + R() * .35})`; q.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2); }
+  q.globalCompositeOperation = "source-atop"; q.fillStyle = css(mix(rgb, -.35), .5);
+  for (let i = 0; i < 1400; i++) { q.beginPath(); q.arc(R() * W, R() * H, .6 + R() * 2.2, 0, 7); q.fill(); }
+  g.drawImage(c, -W / 2, -H / 2);
+}
+function drawWord(g, it) {
+  const an = getAn(); if (!an) return; const R = rng(st.seed * 7919 + 17);
+  g.save(); g.translate(W / 2 + it.x, H / 2 + it.y); g.rotate(it.rot * Math.PI / 180);
+  if (st.style === "ink") inkWord(g, an, R);
+  else for (const b of placeBeads(an, st.style, R)) st.style === "rhine" ? gem(g, b, R) : st.style === "pearl" ? pearl(g, b) : stud(g, b, R);
+  g.restore();
+}
+
+// ---------- braille lace ----------
+const ART = {};
+for (const [k, lines] of Object.entries(BRAILLE)) { const dots = []; lines.forEach((line, row) => [...line].forEach((ch, col) => { const b = ch.codePointAt(0) - 0x2800; if (b <= 0 || b > 255) return; [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [0, 3], [1, 3]].forEach(([dx, dy], i) => { if (b & (1 << i)) dots.push([col * 2 + dx, row * 4 + dy]); }); }));
+  const xs = dots.map(d => d[0]), ys = dots.map(d => d[1]), x0 = Math.min(...xs), y0 = Math.min(...ys); ART[k] = {dots: dots.map(([x, y]) => [x - x0, y - y0]), cols: Math.max(...xs) - x0 + 1, rows: Math.max(...ys) - y0 + 1}; }
+function drawArt(g, key, h, color) { const a = ART[key], cell = h / a.rows, w = a.cols * cell, d = Math.max(1, cell * .72); g.fillStyle = color; for (const [x, y] of a.dots) g.fillRect(-w / 2 + x * cell, -h / 2 + y * cell, d, d); }
+
+// ---------- photos ----------
+function filtered(ph, f) {
+  if (!f || f === "none") return ph.img; if (ph.cache[f]) return ph.cache[f];
+  const c = mk(ph.img.width, ph.img.height), g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(ph.img, 0, 0);
+  const im = g.getImageData(0, 0, c.width, c.height), d = im.data, R = rng(99);
+  for (let i = 0; i < d.length; i += 4) { const L = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2], n = R() - .5; let r, gg, b;
+    if (f === "booth") { let v = (L - 128) * 1.28 + 122 + n * 26; v = v < 18 ? 18 + v * .2 : v; r = gg = b = v; } else if (f === "soft") { const v = (L - 128) * .92 + 138 + n * 12; r = gg = b = v; }
+    else if (f === "sepia") { const v = (L - 128) * 1.1 + 132 + n * 16; r = v * 1.08 + 10; gg = v * .98; b = v * .8; } else { const v = (L - 128) * 1.08 + 132 + n * 14; r = v * .84 + 8; gg = v * .93 + 10; b = v * 1.04 + 26; }
+    d[i] = clamp(r, 0, 255); d[i + 1] = clamp(gg, 0, 255); d[i + 2] = clamp(b, 0, 255); }
+  g.putImageData(im, 0, 0); return (ph.cache[f] = c);
+}
+function wobble(g, pts, R, j) { g.beginPath(); pts.forEach(([x, y], i) => { const X = x + (R() - .5) * j, Y = y + (R() - .5) * j; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); }
+function crayon(g, pts, color, w, R, passes = 3) { g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = color; for (let p = 0; p < passes; p++) { g.globalAlpha = .55; g.lineWidth = w * (.6 + R() * .5); wobble(g, pts, R, w * 1.2); g.stroke(); } g.globalAlpha = 1; }
+function curve(a, b, c, d, n = 24) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]); } return out; }
+function bowAt(g, x, y, s, color, R, cr) {
+  const parts = [curve([x, y], [x - s * .9, y - s * 1.1], [x - s * 1.2, y + s * .2], [x, y]), curve([x, y], [x + s * .3, y - s * 1.3], [x + s * 1.3, y - s * .6], [x, y]), curve([x, y], [x - s * .2, y + s * .5], [x - s * .9, y + s * .9], [x - s * 1.1, y + s * 1.5]), curve([x, y], [x + s * .5, y + s * .3], [x + s * 1.1, y + s * .7], [x + s * 1.5, y + s * 1.2])];
+  for (const p of parts) cr ? crayon(g, p, color, s * .09, R) : (g.strokeStyle = color, g.lineWidth = s * .055, g.lineCap = "round", wobble(g, p, R, 1), g.stroke());
+}
+function frameAround(g, w, h, pad, color, R, cr) {
+  const x = -w / 2 - pad, y = -h / 2 - pad, W2 = w + 2 * pad, H2 = h + 2 * pad, pts = [], N = 22;
+  const edge = (ax, ay, bx, by) => { for (let i = 0; i <= N; i++) { const t = i / N; pts.push([ax + (bx - ax) * t + Math.sin(t * 9 + ax) * 3, ay + (by - ay) * t + Math.cos(t * 7 + ay) * 3]); } };
+  edge(x - 12, y + 5, x + W2 + 5, y - 3); edge(x + W2, y - 8, x + W2 + 6, y + H2 + 3); edge(x + W2 + 3, y + H2, x - 3, y + H2 + 6); edge(x, y + H2 + 12, x - 5, y - 6);
+  if (cr) crayon(g, pts, color, 8, R, 4); else { g.strokeStyle = color; g.lineWidth = 4; g.lineJoin = "round"; g.lineCap = "round"; wobble(g, pts, R, 1.5); g.stroke(); }
+  bowAt(g, x + W2 - 6, y - 6, 56, color, R, cr);
+}
+function crayonStar(g, x, y, r, color, R, rot) { const pts = []; for (let i = 0; i <= 8; i++) { const rr = i % 2 ? r * .28 : r, a = rot + i * Math.PI / 4; pts.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]); } crayon(g, pts, color, 9, R, 4); }
+const photoSize = (ph, s) => { const base = 560 * s, k = Math.min(base / ph.img.width, base / ph.img.height); return [ph.img.width * k, ph.img.height * k]; };
+function drawPhoto(g, it) {
+  const ph = photos.get(it.pid); if (!ph) return; const [w, h] = photoSize(ph, it.s), R = rng(it.pid * 31);
+  if (it.edge) { const e = 20 * it.s; g.save(); g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fillStyle = it.edge; g.fillRect(-w / 2 - e, -h / 2 - e, w + 2 * e, h + 2 * e); g.restore(); }
+  else { g.save(); g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fillStyle = "#000"; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
+  g.drawImage(filtered(ph, it.look), -w / 2, -h / 2, w, h);
+  const pad = (it.edge ? 20 * it.s : 0) + 30;
+  if (it.doodle === "bow") frameAround(g, w, h, pad, it.dcolor, R, false);
+  if (it.doodle === "crayonBow") frameAround(g, w, h, pad, it.dcolor, R, true);
+  if (it.doodle === "crayon") { crayonStar(g, -w / 2 - 10, -h / 2 - 10, 80, it.dcolor, R, .3); crayonStar(g, w / 2 + 10, h / 2 - 20, 90, it.dcolor, R, .1); }
+}
+
+// ---------- stars & text ----------
+function drawStar(g, it) {
+  const r = 40 * it.s;
+  g.save(); g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = r * .12; g.shadowOffsetX = r * .05; g.shadowOffsetY = r * .08;
+  if (it.k === "gold" || it.k === "silver") { starPath(g, 0, 0, r); const gr = g.createLinearGradient(-r, -r, r, r);
+    if (it.k === "gold") { gr.addColorStop(0, "#fbe7a1"); gr.addColorStop(.45, "#d9a530"); gr.addColorStop(.7, "#f6d777"); gr.addColorStop(1, "#a8741c"); } else { gr.addColorStop(0, "#ffffff"); gr.addColorStop(.45, "#b9bcc4"); gr.addColorStop(.7, "#eef0f3"); gr.addColorStop(1, "#8c9099"); }
+    g.fillStyle = gr; g.fill(); }
+  else if (it.k === "pastel") { starPath(g, 0, 0, r); g.fillStyle = it.color; g.fill(); }
+  else { g.shadowColor = "transparent"; const pts = []; for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 4 / 5; pts.push([r * Math.cos(a), r * Math.sin(a)]); } g.strokeStyle = it.color; g.lineWidth = r * .09; g.lineCap = "round"; g.lineJoin = "round"; const R = rng(it.seed || 3); for (let p = 0; p < 2; p++) { wobble(g, pts, R, r * .12); g.stroke(); } }
+  g.restore();
+}
+const mctx = mk(4, 4).getContext("2d");
+
+// ---------- items ----------
+function extent(it) {
+  if (it.t === "word") { const an = getAn(); if (!an) return [200, 100]; return [an.box[2] - an.box[0], an.box[3] - an.box[1]]; }
+  if (it.t === "photo") { const ph = photos.get(it.pid); if (!ph) return [10, 10]; const [w, h] = photoSize(ph, it.s), e = it.edge ? 40 * it.s : 0; return [w + e, h + e]; }
+  if (it.t === "flower") { const [w, h] = FLOWERS[it.k]; return [w * .3 * it.s, h * .3 * it.s]; }
+  if (it.t === "gem") { const im = IMG["gem" + it.k], w = im && im.naturalWidth || 150, h = im && im.naturalHeight || 150; return [w * 1.2 * it.s, h * 1.2 * it.s]; }
+  if (it.t === "lace") { const a = ART[it.k], h = 300 * it.s; return [h * a.cols / a.rows, h]; }
+  if (it.t === "text") { mctx.font = `${60 * it.s}px ${EMOJI_FONT}`; return [Math.max(60 * it.s, mctx.measureText(it.k).width), 80 * it.s]; }
+  return [80 * it.s, 80 * it.s];
+}
+const center = it => it.t === "word" ? (() => { const an = getAn(); if (!an) return [W / 2 + it.x, H / 2 + it.y]; return [W / 2 + it.x + (an.box[0] + an.box[2]) / 2, H / 2 + it.y + (an.box[1] + an.box[3]) / 2]; })() : [it.x, it.y];
+function drawItem(g, it) {
+  if (it.t === "word") { drawWord(g, it); return; }
+  g.save(); g.translate(it.x, it.y); g.rotate(it.rot * Math.PI / 180);
+  if (it.t === "photo") drawPhoto(g, it);
+  else if (it.t === "flower") { const [w, h] = FLOWERS[it.k], im = IMG[it.k], k = .3 * it.s; if (im && im.complete) g.drawImage(im, -w * k / 2, -h * k / 2, w * k, h * k); }
+  else if (it.t === "lace") drawArt(g, it.k, 300 * it.s, it.color);
+  else if (it.t === "gem") { const im = IMG["gem" + it.k]; if (im && im.complete && im.naturalWidth) { const w = im.naturalWidth * 1.2 * it.s, h = im.naturalHeight * 1.2 * it.s; g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 10 * it.s; g.shadowOffsetX = 3 * it.s; g.shadowOffsetY = 6 * it.s; g.drawImage(im, -w / 2, -h / 2, w, h); } }
+  else if (it.t === "text") { g.font = `${60 * it.s}px ${EMOJI_FONT}`; g.fillStyle = it.color; g.textAlign = "center"; g.textBaseline = "middle"; if ("direction" in g) g.direction = "ltr"; g.fillText(it.k, 0, 0); }
+  else if (it.t === "star") drawStar(g, it);
+  g.restore();
+}
+function hit(it, x, y) {
+  const [cx, cy] = center(it), a = -it.rot * Math.PI / 180, dx = x - cx, dy = y - cy, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), [w, h] = extent(it);
+  return Math.abs(lx) < w / 2 + 14 && Math.abs(ly) < h / 2 + 14;
+}
+
+// ---------- front render ----------
+const fc = $("front"), fg = fc.getContext("2d"), bc = $("back"), bg = bc.getContext("2d");
+function renderFront(g, preview) {
+  drawPaper(g, st.paper, "#f3eee3");
+  for (const it of st.items) drawItem(g, it);
+  const it = st.items[sel];
+  if (preview && it) { const [cx, cy] = center(it), [w, h] = extent(it); g.save(); g.translate(cx, cy); g.rotate(it.rot * Math.PI / 180); g.setLineDash([14, 9]); g.lineWidth = 4; g.strokeStyle = "#c0578f"; g.strokeRect(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24); g.restore(); }
+}
+
+// ---------- back render ----------
+function wrapLines(g, text, maxW) { const out = []; for (const para of text.split("\n")) { let line = ""; for (const w of para.split(" ")) { const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); } return out; }
+function stampArt(g, x, y, w, h) {
+  const k = st.stamp;
+  if (!k) { g.save(); g.setLineDash([10, 8]); g.strokeStyle = "rgba(40,40,46,.55)"; g.lineWidth = 3; g.strokeRect(x, y, w, h); g.setLineDash([]); g.fillStyle = "rgba(40,40,46,.65)"; g.font = `600 24px Inter, sans-serif`; g.textAlign = "center"; ["PLACE", "STAMP", "HERE"].forEach((t, i) => g.fillText(t, x + w / 2, y + h / 2 - 30 + i * 32)); g.restore(); return; }
+  g.save(); g.shadowColor = "rgba(0,0,0,.22)"; g.shadowBlur = 10; g.shadowOffsetY = 4; g.fillStyle = "#fffdf8"; g.fillRect(x, y, w, h); g.restore();
+  g.save(); g.fillStyle = st.back === "card" ? "#f3eee3" : "#e9e6df"; for (let i = 0; i <= w / 20; i++) { g.beginPath(); g.arc(x + i * 20, y, 6, 0, 7); g.arc(x + i * 20, y + h, 6, 0, 7); g.fill(); } for (let i = 0; i <= h / 20; i++) { g.beginPath(); g.arc(x, y + i * 20, 6, 0, 7); g.arc(x + w, y + i * 20, 6, 0, 7); g.fill(); } g.restore();
+  const ix = x + 18, iy = y + 18, iw = w - 36, ih = h - 60;
+  g.save(); g.beginPath(); g.rect(ix, iy, iw, ih); g.clip();
+  if (k === "village" && IMG.stampVillage && IMG.stampVillage.complete) g.drawImage(IMG.stampVillage, ix, iy, iw, ih);
+  else if (k === "lily") { g.fillStyle = "#efe6d2"; g.fillRect(ix, iy, iw, ih); const im = IMG.lily, [fw, fh] = FLOWERS.lily, s = ih * .95 / fh; if (im && im.complete) g.drawImage(im, ix + iw / 2 - fw * s / 2, iy + ih * .03, fw * s, fh * s); }
+  else if (k === "star") { g.fillStyle = "#1f3a6e"; g.fillRect(ix, iy, iw, ih); g.save(); g.translate(ix + iw / 2, iy + ih / 2); drawStar(g, {k: "gold", s: 2.1}); g.restore(); }
+  else if (k === "snow") { g.fillStyle = "#567aa0"; g.fillRect(ix, iy, iw, ih); g.save(); g.translate(ix + iw / 2, iy + ih / 2); g.strokeStyle = "#fff"; g.lineWidth = 7; g.lineCap = "round"; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -80); g.moveTo(0, -46); g.lineTo(-20, -64); g.moveTo(0, -46); g.lineTo(20, -64); g.stroke(); } g.restore(); }
+  g.restore();
+  g.fillStyle = "#2b2b30"; g.font = `500 20px "Cormorant Garamond", Georgia, serif`; g.textAlign = "center"; g.fillText(k === "village" ? "THE VILLAGE · 21¢" : k === "lily" ? "LILY · 21¢" : k === "star" ? "NOËL · 21¢" : "SNOW · 21¢", x + w / 2, y + h - 18);
+}
+function postmark(g, cx, cy) {
+  g.save(); g.strokeStyle = "rgba(40,48,70,.55)"; g.fillStyle = "rgba(40,48,70,.55)"; g.lineWidth = 3;
+  g.beginPath(); g.arc(cx, cy, 78, 0, 7); g.stroke(); g.beginPath(); g.arc(cx, cy, 60, 0, 7); g.stroke();
+  g.font = `600 17px Inter, sans-serif`; g.textAlign = "center"; g.fillText("THE VILLAGE", cx, cy - 12); g.fillText("DEC 21", cx, cy + 8); g.fillText("2026", cx, cy + 28);
+  for (let i = 0; i < 4; i++) { g.beginPath(); for (let x = 0; x <= 260; x += 10) g.lineTo(cx + 90 + x, cy - 36 + i * 24 + Math.sin(x / 18) * 7); g.stroke(); }
+  g.restore();
+}
+function renderBack(g) {
+  drawPaper(g, st.back === "card" ? null : st.back, "#f3eee3");
+  const ink = "rgba(36,36,42,.9)", soft = "rgba(36,36,42,.45)";
+  g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "alphabetic";
+  g.font = `600 40px "Cormorant Garamond", Georgia, serif`; if ("letterSpacing" in g) g.letterSpacing = "16px"; g.fillText("POST CARD", 110, 150); if ("letterSpacing" in g) g.letterSpacing = "0px";
+  g.fillStyle = soft; g.font = `22px Inter, sans-serif`; g.fillText("From the village advent calendar", 110, 190);
+  g.fillStyle = soft; g.fillRect(950, 250, 2, 820);
+  // message
+  const hand = st.hand === "hand", fam = hand ? `"Homemade Apple", cursive` : `"Special Elite", "Courier New", monospace`;
+  let fs = hand ? 34 : 38, lines;
+  for (;;) { g.font = `${fs}px ${fam}`; lines = wrapLines(g, st.msg.trim(), 740); if (lines.length * fs * (hand ? 1.75 : 1.55) <= 640 || fs <= 22) break; fs -= 2; }
+  g.fillStyle = hand ? "rgba(30,44,90,.92)" : ink; const lh = fs * (hand ? 1.75 : 1.55);
+  lines.forEach((l, i) => g.fillText(l, 110, 300 + i * lh));
+  if (st.from.trim()) { g.textAlign = "right"; g.fillText(st.from.trim(), 860, Math.min(1030, 300 + lines.length * lh + lh * .6)); g.textAlign = "left"; }
+  // stamp + postmark
+  stampArt(g, 1450, 110, 250, 300); if (st.stamp) postmark(g, 1350, 300); g.textAlign = "left";
+  // address
+  g.fillStyle = soft; g.font = `600 22px Inter, sans-serif`; if ("letterSpacing" in g) g.letterSpacing = "6px"; g.fillText("TO", 1030, 600); if ("letterSpacing" in g) g.letterSpacing = "0px";
+  const rows = [st.to, st.addr1, st.addr2, ""]; g.font = `${hand ? 34 : 36}px ${fam}`;
+  rows.forEach((t, i) => { const y = 690 + i * 100; g.fillStyle = soft; g.fillRect(1030, y + 14, 670, 2); if (t && t.trim()) { g.fillStyle = hand ? "rgba(30,44,90,.92)" : ink; g.fillText(t.trim(), 1040, y); } });
+}
+
+let raf = 0;
+function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { renderFront(fg, true); renderBack(bg); }); }
+
+// ---------- pointer (front) ----------
+const toCanvas = (e, c) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+let drag = null;
+fc.addEventListener("pointerdown", e => {
+  const [x, y] = toCanvas(e, fc); setTab("front");
+  for (let i = st.items.length - 1; i >= 0; i--) if (hit(st.items[i], x, y)) { sel = i; const it = st.items[i]; drag = {i, x, y, ix: it.x, iy: it.y, moved: false}; fc.setPointerCapture(e.pointerId); syncSel(); draw(); return; }
+  sel = -1; syncSel(); draw();
+});
+fc.addEventListener("pointermove", e => { if (!drag) return; const [x, y] = toCanvas(e, fc), dx = x - drag.x, dy = y - drag.y; if (!drag.moved && Math.hypot(dx, dy) < 6) return; if (!drag.moved) pushUndo(); drag.moved = true; const it = st.items[drag.i]; it.x = Math.round(drag.ix + dx); it.y = Math.round(drag.iy + dy); draw(); });
+const endDrag = () => { if (drag && drag.moved) persist(); drag = null; };
+fc.addEventListener("pointerup", endDrag); fc.addEventListener("pointercancel", endDrag);
+bc.addEventListener("click", () => { setTab("back"); $("msg").focus(); });
+
+// ---------- controls ----------
+const press = (box, attr, v) => { for (const b of box.children) b.setAttribute("aria-pressed", String(b.dataset[attr]) === String(v)); };
+function pushUndo() { undo.push(JSON.stringify(st.items)); if (undo.length > 60) undo.shift(); $("undo").disabled = false; }
+function after() { persist(); syncSel(); draw(); }
+function setTab(t) { st.tab = t; press($("tabs"), "v", t); $("frontPanel").hidden = t !== "front"; $("backPanel").hidden = t !== "back"; }
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { setTab(b.dataset.v); persist(); } });
+
+$("fonts").innerHTML = Object.entries(FONTS).map(([k, f]) => `<button class="chip" data-k="${k}"><span class="face" style="font-family:'${f.fam}',cursive">Joy</span>${f.name}</button>`).join("");
+$("styles").innerHTML = Object.entries(STYLES).map(([k, n]) => `<button class="chip" data-k="${k}">${n}</button>`).join("");
+$("papers").innerHTML = Object.entries(PAPERS).map(([k, p]) => `<button class="paper" data-k="${k}" style="background-color:${p.c};${p.file ? `background-image:url(papers/thumb-${k}.jpg);` : "background-image:repeating-linear-gradient(90deg,#9b2142 0 9px,#b8395f 9px 18px);"}color:${p.dark ? "#fbf5e8" : "#1f2c43"}">${p.name}</button>`).join("");
+$("backPapers").innerHTML = Object.entries(BACKS).map(([k, p]) => `<button class="paper" data-k="${k}" style="background-color:${p.c};${p.file ? `background-image:url(papers/thumb-${k}.jpg);` : ""}color:#1f2c43">${p.name}</button>`).join("");
+$("looks").innerHTML = Object.entries(LOOKS).map(([k, n]) => `<button class="chip" data-k="${k}">${n}</button>`).join("");
+$("doodles").innerHTML = Object.entries(DOODLES).map(([k, n]) => `<button class="chip" data-k="${k}">${n}</button>`).join("");
+$("tGems").innerHTML = GEMS.map((src, i) => `<button class="gem" data-i="${i}" aria-label="Add gem sticker"><img src="${src}" alt=""></button>`).join("");
+$("tText").innerHTML = TEXTS.map((t, i) => `<button class="tile" data-i="${i}" aria-label="Add text emoji"><canvas width="160" height="70"></canvas></button>`).join("");
+$("stamps").innerHTML = Object.entries(STAMPS).map(([k, n]) => `<button class="tile" data-k="${k}" aria-label="${n} stamp"><canvas width="100" height="120"></canvas></button>`).join("");
+function paintTiles() {
+  for (const b of $("tText").children) { const t = TEXTS[+b.dataset.i], g = b.querySelector("canvas").getContext("2d"); g.clearRect(0, 0, 160, 70); mctx.font = `40px ${EMOJI_FONT}`; const s = Math.min(40, 40 * 148 / Math.max(1, mctx.measureText(t).width)); g.font = `${s}px ${EMOJI_FONT}`; g.fillStyle = "#1d2230"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 80, 36); }
+  for (const b of $("stamps").children) { const g = b.querySelector("canvas").getContext("2d"), keep = st.stamp; g.clearRect(0, 0, 100, 120); st.stamp = b.dataset.k; g.save(); g.scale(.36, .36); g.translate(-0, 0); stampArt(g, 14, 12, 250, 300); g.restore(); st.stamp = keep; }
+}
+function renderJColors() {
+  $("jsizeLbl").textContent = {rhine: "Rhinestone size", pearl: "Pearl size", stud: "Stud size", ink: "Ink weight"}[st.style];
+  const box = $("jcolors");
+  if (st.style === "rhine") { $("colorLbl").textContent = "Gem colors"; box.innerHTML = Object.entries(PALETTES).map(([k, p]) => `<button class="chip" data-p="${k}" style="min-height:42px;padding:6px 10px;display:flex;gap:3px;align-items:center">${p.slice(0, 5).map(c => `<i style="width:11px;height:11px;border-radius:50%;background:${c};display:block"></i>`).join("")}</button>`).join(""); for (const b of box.children) b.setAttribute("aria-pressed", b.dataset.p === st.palette); return; }
+  $("colorLbl").textContent = st.style === "ink" ? "Ink color" : st.style === "pearl" ? "Pearl color" : "Metal";
+  box.innerHTML = JCOLORS[st.style].map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join("") + `<input type="color" id="jcustom" value="${st.jcolor[st.style]}" aria-label="Custom color">`;
+  for (const b of box.querySelectorAll(".sw")) b.setAttribute("aria-pressed", b.dataset.c === st.jcolor[st.style]);
+}
+$("jcolors").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.p) st.palette = b.dataset.p; else if (b.dataset.c) st.jcolor[st.style] = b.dataset.c; renderJColors(); persist(); draw(); });
+$("jcolors").addEventListener("input", e => { if (e.target.id === "jcustom") { st.jcolor[st.style] = e.target.value; persist(); draw(); } });
+$("fonts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.font = b.dataset.k; sync(); persist(); draw(); });
+$("styles").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.style = b.dataset.k; sync(); persist(); draw(); });
+$("papers").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.paper = st.paper === b.dataset.k ? null : b.dataset.k; loadPaper(st.paper); sync(); persist(); draw(); });
+$("backPapers").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.back = b.dataset.k; loadPaper(st.back); sync(); persist(); draw(); });
+let wt = 0; $("words").addEventListener("input", e => { st.words = e.target.value; clearTimeout(wt); wt = setTimeout(() => { persist(); draw(); }, 250); });
+$("wsize").addEventListener("input", e => { st.wsize = +e.target.value; $("wsizeOut").textContent = st.wsize + "%"; clearTimeout(wt); wt = setTimeout(() => { persist(); draw(); }, 120); });
+$("jsize").addEventListener("input", e => { st.jsize = +e.target.value; $("jsizeOut").textContent = st.jsize + "%"; persist(); draw(); });
+$("shuffle").addEventListener("click", () => { st.seed = st.seed % 9999 + 1; persist(); draw(); });
+
+// adding things
+const nearEdge = () => { const R = Math.random, side = R() * 4 | 0; return side === 0 ? [140 + R() * 220, 140 + R() * 920] : side === 1 ? [W - 140 - R() * 220, 140 + R() * 920] : side === 2 ? [200 + R() * 1400, 130 + R() * 160] : [200 + R() * 1400, H - 130 - R() * 160]; };
+function addItem(it) { pushUndo(); st.items.push(it); sel = st.items.length - 1; after(); }
+$("addPhoto").addEventListener("click", () => { $("fileIn").value = ""; $("fileIn").click(); });
+$("fileIn").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f || !/^image\//.test(f.type)) { say("That doesn't look like a photo. Try a JPG or PNG."); return; }
+  const img = new Image(); img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = mk(img.width * k, img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+    const pid = photoId++; photos.set(pid, {img: c, cache: {}}); const [x, y] = [W * (.2 + Math.random() * .06), H * .58]; addItem({t: "photo", pid, x: Math.round(x), y: Math.round(y), s: .7, rot: Math.round((Math.random() - .5) * 10), look: "booth", edge: "#f7f5f0", doodle: null, dcolor: "#ffffff"}); say(""); };
+  img.onerror = () => say("Couldn't open that photo. Try a JPG or PNG."); img.src = URL.createObjectURL(f);
+});
+$("tGems").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const [x, y] = nearEdge(); addItem({t: "gem", k: +b.dataset.i, x: Math.round(x), y: Math.round(y), s: .8 + Math.random() * .3, rot: Math.round((Math.random() - .5) * 30)}); });
+$("tText").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const t = TEXTS[+b.dataset.i], long = t.length > 20; const [x, y] = long ? [W / 2, 110] : nearEdge(); addItem({t: "text", k: t, x: Math.round(x), y: Math.round(y), s: long ? .75 : 1, rot: 0, color: frontDark() ? "#ffffff" : "#1d2230"}); });
+$("starStyle").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.lastStar = b.dataset.v; press($("starStyle"), "v", st.lastStar); persist(); });
+$("sprinkle").addEventListener("click", () => { pushUndo(); for (let i = 0; i < 14; i++) { const [x, y] = nearEdge(); st.items.push({t: "star", k: st.lastStar, x: Math.round(x), y: Math.round(y), s: .5 + Math.random() * .7, rot: Math.round((Math.random() - .5) * 50), color: st.lastStar === "doodle" ? "#f0dc6a" : PASTEL[(Math.random() * PASTEL.length) | 0], seed: (Math.random() * 1e6) | 0}); } sel = -1; after(); });
+$("undo").addEventListener("click", () => { if (!undo.length) return; st.items = JSON.parse(undo.pop()); sel = -1; after(); });
+$("clearDeco").addEventListener("click", () => { if (st.items.length <= 1) return; pushUndo(); st.items = st.items.filter(i => i.t === "word" || i.t === "photo"); sel = -1; after(); });
+
+// selected item
+function syncSel() {
+  const it = st.items[sel]; $("undo").disabled = !undo.length; $("clearDeco").disabled = st.items.length <= 1;
+  $("selBox").hidden = !it || it.t === "word";
+  if (it && it.t === "word") { $("wsize").focus({preventScroll: true}); }
+  if (!it || it.t === "word") return;
+  $("selName").textContent = {photo: "Photo", flower: "Flower", lace: "Pixel lace", gem: "Gem", text: "Text emoji", star: "Star"}[it.t];
+  $("photoOpts").hidden = it.t !== "photo";
+  const colorable = ["lace", "text"].includes(it.t) || (it.t === "star" && ["pastel", "doodle"].includes(it.k));
+  $("colorOpts").hidden = !colorable;
+  if (it.t === "photo") {
+    press($("looks"), "k", it.look || "none"); press($("doodles"), "k", it.doodle || "");
+    $("edges").innerHTML = EDGE_COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Edge ${c}"></button>`).join(""); for (const b of $("edges").children) b.setAttribute("aria-pressed", b.dataset.c === it.edge);
+    $("doodleColors").hidden = !it.doodle; $("doodleColors").innerHTML = INK.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Doodle ${c}"></button>`).join(""); for (const b of $("doodleColors").children) b.setAttribute("aria-pressed", b.dataset.c === it.dcolor);
+  }
+  if (colorable) { const cs = it.t === "star" && it.k === "pastel" ? PASTEL : INK; $("icolors").innerHTML = cs.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join(""); for (const b of $("icolors").children) b.setAttribute("aria-pressed", b.dataset.c === it.color); }
+  $("size").value = Math.round(it.s * 100); $("sizeOut").textContent = Math.round(it.s * 100) + "%"; $("rot").value = it.rot; $("rotOut").textContent = it.rot + "°";
+}
+const cur = () => st.items[sel];
+$("looks").addEventListener("click", e => { const b = e.target.closest("button"), it = cur(); if (!b || !it) return; pushUndo(); it.look = it.look === b.dataset.k ? "none" : b.dataset.k; after(); });
+$("edges").addEventListener("click", e => { const b = e.target.closest("button"), it = cur(); if (!b || !it) return; pushUndo(); it.edge = it.edge === b.dataset.c ? null : b.dataset.c; after(); });
+$("doodles").addEventListener("click", e => { const b = e.target.closest("button"), it = cur(); if (!b || !it) return; pushUndo(); it.doodle = it.doodle === b.dataset.k ? null : b.dataset.k; if (it.doodle && it.doodle !== "bow" && it.dcolor === "#ffffff") it.dcolor = "#7cc07f"; after(); });
+$("doodleColors").addEventListener("click", e => { const b = e.target.closest("button"), it = cur(); if (!b || !it) return; pushUndo(); it.dcolor = b.dataset.c; after(); });
+$("icolors").addEventListener("click", e => { const b = e.target.closest("button"), it = cur(); if (!b || !it) return; pushUndo(); it.color = b.dataset.c; after(); });
+let sliding = false; for (const id of ["size", "rot"]) { $(id).addEventListener("pointerdown", () => { if (!sliding) { pushUndo(); sliding = true; } }); $(id).addEventListener("change", () => { sliding = false; persist(); }); }
+$("size").addEventListener("input", e => { const it = cur(); if (!it) return; it.s = +e.target.value / 100; $("sizeOut").textContent = e.target.value + "%"; draw(); });
+$("rot").addEventListener("input", e => { const it = cur(); if (!it) return; it.rot = +e.target.value; $("rotOut").textContent = it.rot + "°"; draw(); });
+$("fwd").addEventListener("click", () => { if (sel < 0 || sel >= st.items.length - 1) return; pushUndo(); const [it] = st.items.splice(sel, 1); st.items.splice(sel + 1, 0, it); sel++; after(); });
+$("bck").addEventListener("click", () => { if (sel <= 0) return; pushUndo(); const [it] = st.items.splice(sel, 1); st.items.splice(sel - 1, 0, it); sel--; after(); });
+$("del").addEventListener("click", () => { if (sel < 0 || cur().t === "word") return; pushUndo(); st.items.splice(sel, 1); sel = -1; after(); });
+addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && sel >= 0 && cur() && cur().t !== "word" && document.activeElement === document.body) { pushUndo(); st.items.splice(sel, 1); sel = -1; after(); } });
+
+// back fields
+for (const id of ["msg", "from", "to", "addr1", "addr2"]) $(id).addEventListener("input", e => { st[id] = e.target.value; persist(); draw(); });
+$("hand").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.hand = b.dataset.v; sync(); persist(); draw(); });
+$("stamps").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.stamp = st.stamp === b.dataset.k ? null : b.dataset.k; sync(); persist(); draw(); });
+
+function sync() {
+  $("words").value = st.words; press($("fonts"), "k", st.font); press($("styles"), "k", st.style); press($("papers"), "k", st.paper || ""); press($("backPapers"), "k", st.back);
+  $("wsize").value = st.wsize; $("wsizeOut").textContent = st.wsize + "%"; $("jsize").value = st.jsize; $("jsizeOut").textContent = st.jsize + "%";
+  press($("starStyle"), "v", st.lastStar); press($("hand"), "v", st.hand); press($("stamps"), "k", st.stamp || "");
+  for (const id of ["msg", "from", "to", "addr1", "addr2"]) $(id).value = st[id];
+  renderJColors(); syncSel(); setTab(st.tab);
+}
+
+// ---------- save ----------
+const say = t => { $("msgOut").textContent = t; };
+async function offer(canvas, filename) {
+  const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", .93));
+  if (!blob) { say("Couldn't make the picture. Please try again."); return; }
+  if (dl) { try { await dl.save({filename, data: blob}); say("Saved! Look in your downloads."); return; } catch (e) { if (e && e.code === "declined") { say("Not saved."); return; } if (e && e.code === "rate_limited") { say("One moment, then try again."); return; } } }
+  if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); say("Saved! Look in your downloads."); return; }
+  $("dlgImg").src = URL.createObjectURL(blob); $("dlg").showModal();
+}
+const sideCanvas = which => { const c = mk(W, H), g = c.getContext("2d"); which === "front" ? renderFront(g, false) : renderBack(g); return c; };
+$("saveFront").addEventListener("click", () => offer(sideCanvas("front"), "postcard-front.jpg"));
+$("saveBack").addEventListener("click", () => offer(sideCanvas("back"), "postcard-back.jpg"));
+$("saveBoth").addEventListener("click", () => { const c = mk(W + 160, H * 2 + 240), g = c.getContext("2d"); g.fillStyle = "#e9e7e2"; g.fillRect(0, 0, c.width, c.height);
+  for (const [i, side] of [["0", "front"], ["1", "back"]]) { const s = sideCanvas(side), y = 80 + (+i) * (H + 80); g.save(); g.shadowColor = "rgba(0,0,0,.2)"; g.shadowBlur = 24; g.shadowOffsetY = 8; g.drawImage(s, 80, y); g.restore(); }
+  offer(c, "postcard.jpg"); });
+$("dlgClose").addEventListener("click", () => $("dlg").close());
+
+sync(); loadPaper(st.paper); loadPaper(st.back); draw();
+setTimeout(() => [...Object.keys(PAPERS), ...Object.keys(BACKS)].forEach(loadPaper), 1500);
+const fams = ["Pinyon Script", "Yellowtail", "Sacramento", "Special Elite", "Homemade Apple", "Cormorant Garamond", "Noto Sans", "Noto Sans Symbols 2", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Kannada", "Noto Sans Lao", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Egyptian Hieroglyphs", "Noto Sans Math"];
+Promise.all(fams.map(f => document.fonts.load(`40px "${f}"`, f.startsWith("Noto") ? TEXTS.join("") : undefined).catch(() => null))).then(() => { acache.key = ""; paintTiles(); draw(); });
+}
+</script>
+</body>
+</html>
